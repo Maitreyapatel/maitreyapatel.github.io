@@ -5,6 +5,8 @@
 #                              accent dot and "– present"
 #          projects            the projects inside the panel, in order
 # Project: title, text         text supports **bold** and [links](url)
+#          kind                optional tag above the title, e.g. "Foundation model"
+#                              or "Research"; the panel header counts projects by kind
 #          tracks              optional parallel strands of the work (label + text)
 #          href                optional link for the title
 #          media               optional image or short clip on the right:
@@ -22,6 +24,7 @@ panels:
     current: true
     projects:
       - title: Unified omni diffusion models
+        kind: Foundation model
         text: >-
           A single diffusion model for visual generation across image, video and
           audio, built for content creation. I work on both halves of making it
@@ -35,7 +38,16 @@ panels:
               post-training of the omni model.
         media: {} # TODO: image or clip
 
+      - title: LayerGen
+        kind: Foundation model
+        text: >-
+          TODO: one-line description of LayerGen.
+        href: "" # TODO: repo, demo, video or paper link
+        media: {} # TODO: image or clip
+        draft: true
+
       - title: Diffusion language modeling
+        kind: Research
         text: >-
           Language models that generate whole blocks of text in parallel, in a
           handful of denoising steps, instead of one token at a time. The first
@@ -45,13 +57,6 @@ panels:
         href: "" # TODO: the Fast-DiffusionGemma project page once it is live
         media: {} # TODO: a short clip of the 4-step demo from the project page
         draft: true # remove at release
-
-      - title: LayerGen
-        text: >-
-          TODO: one-line description of LayerGen.
-        href: "" # TODO: repo, demo, video or paper link
-        media: {} # TODO: image or clip
-        draft: true
 
   - org: Personal project
     since: "2026"

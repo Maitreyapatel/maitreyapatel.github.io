@@ -18,6 +18,7 @@ interface Media {
 }
 interface Project {
   title: string;
+  kind?: string;
   text: string;
   tracks?: { label: string; text: string }[];
   href?: string;
@@ -44,6 +45,17 @@ const panels = (now.panels as Panel[])
   .map((g) => ({ ...g, projects: g.projects.filter((p) => showDrafts || !p.draft) }))
   .filter((g) => g.projects.length > 0);
 const hasMedia = (m?: Media) => !!(m?.image || m?.video);
+// "2 foundation models · 1 research project", in the order kinds first appear.
+const summarize = (projects: Project[]) => {
+  const counts = new Map<string, number>();
+  for (const p of projects) if (p.kind) counts.set(p.kind, (counts.get(p.kind) ?? 0) + 1);
+  return [...counts]
+    .map(([kind, n]) => {
+      const noun = kind.toLowerCase() === "research" ? "research project" : kind.toLowerCase();
+      return `${n} ${noun}${n > 1 ? "s" : ""}`;
+    })
+    .join(" · ");
+};
 ---
 
 <section class="section wrap" aria-labelledby="now">
@@ -59,13 +71,14 @@ const hasMedia = (m?: Media) => !!(m?.image || m?.video);
               {g.current && <span class="live" aria-hidden="true" />}
               <span class="org">{g.org}</span>
               {when && <span class="when mono">{when}</span>}
-              {g.projects.length > 1 && <span class="n mono">{g.projects.length} projects</span>}
+              {g.projects.length > 1 && <span class="n mono">{summarize(g.projects) || `${g.projects.length} projects`}</span>}
             </p>
             {g.projects.map((p) => {
               const showSlot = hasMedia(p.media) || import.meta.env.DEV;
               return (
                 <div class:list={["item", { draft: p.draft, "has-media": showSlot }]}>
                   <div class="text">
+                    {p.kind && <p class:list={["kind mono", { research: p.kind.toLowerCase() === "research" }]}>{p.kind}</p>}
                     <h3>
                       {p.href ? <a href={p.href}>{p.title}</a> : p.title}
                       {p.draft && <span class="badge draft-badge">draft</span>}
@@ -159,6 +172,21 @@ const hasMedia = (m?: Media) => !!(m?.image || m?.video);
   .n {
     margin-left: auto;
     color: var(--muted);
+  }
+  /* Project type: "Foundation model" in the accent, "Research" in ink. */
+  .kind {
+    display: inline-block;
+    margin-bottom: 0.55rem;
+    padding: 0.05rem 0.45rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid currentColor;
+    border-radius: 3px;
+  }
+  .kind.research {
+    color: var(--ink-2);
   }
   .meta {
     display: flex;

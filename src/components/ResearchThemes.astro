@@ -25,7 +25,7 @@ const filterHref = (key: string) => `/publications/?theme=${key}`;
 ---
 
 <section class="section wrap" aria-labelledby="research">
-  <SectionHead index="03" title="Research papers across the model lifecycle" id="research">
+  <SectionHead index="03" title="Research papers" id="research">
     <a slot="aside" class="all mono" href="/publications/">All {papers.length} papers →</a>
   </SectionHead>
   <p class="intro">{THEMES_INTRO}</p>
@@ -50,17 +50,17 @@ const filterHref = (key: string) => `/publications/?theme=${key}`;
               {t.items.map(({ paper: p, note }) => (
                 <li>
                   <a href={`/publications/#${p.key}`}>{p.short}</a>{" "}
-                  <span class="venue mono">
-                    {p.label}
-                    {p.badge && <span class="hl"> · {p.badge}</span>}
-                  </span>
+                  <span class="venue mono">{p.label}</span>
+                  {p.badge && <span class="badge">{p.badge}</span>}
                   <span class="note">{note}</span>
                 </li>
               ))}
             </ul>
-            <a class="more mono" href={filterHref(t.key)}>
-              All {t.count} →
-            </a>
+            {t.count > t.items.length && (
+              <a class="more mono" href={filterHref(t.key)}>
+                +{t.count - t.items.length} more →
+              </a>
+            )}
           </li>
         );
       })
@@ -189,8 +189,8 @@ const filterHref = (key: string) => `/publications/?theme=${key}`;
     color: var(--muted);
     white-space: nowrap;
   }
-  .hl {
-    color: var(--accent);
+  .papers .badge {
+    margin-left: 0.15rem;
   }
   .note {
     display: block;

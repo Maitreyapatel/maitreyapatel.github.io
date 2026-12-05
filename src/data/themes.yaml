@@ -1,5 +1,5 @@
 # Research, as the lifecycle of a frontier generative model. Shown as the
-# "Research papers across the model lifecycle" pipeline on the home page and as the
+# "Research papers" pipeline on the home page and as the
 # filters on /publications/. Tag each paper in papers.bib with its stages:
 # `topic = {pretrain}` or `topic = {posttrain, eval}`.
 #
@@ -11,7 +11,7 @@
 #   earlier  true = a one-line "Earlier" note instead of a column
 
 intro: >-
-  Frontier models are pretrained, post-trained, steered and evaluated. My PhD
+  Frontier models are pretrained, post-trained, steered and evaluated. My public
   research spans all four stages.
 
 themes:
@@ -21,6 +21,7 @@ themes:
     papers:
       - { key: patel2026vibetoken, note: 1D tokenizers that scale to any resolution }
       - { key: patel2024eclipse, note: "T2I prior with 3.3% of the parameters" }
+      - { key: patel2024lambda, note: "Multi-subject prior, pretrained in 74 GPU hours" }
       - { key: patel2024tripletclip, note: Compositional CLIP from hard negatives }
 
   - key: posttrain
@@ -36,7 +37,6 @@ themes:
     why: Control and speed without retraining a frontier-scale model.
     papers:
       - { key: patel2024flowchef, note: "Steering with no training, inversion or gradients" }
-      - { key: patel2024lambda, note: "Fine-tuning-free personalization, 74 GPU hours" }
 
   - key: eval
     label: Evaluation

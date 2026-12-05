@@ -304,18 +304,22 @@ a:has(.tok.m) {
   color: var(--accent);
 }
 
+/* Spotlight / Oral: filled, so it reads at a glance. */
 .badge {
   display: inline-block;
   font-family: var(--mono);
   font-size: 0.6875rem;
-  letter-spacing: 0.04em;
+  font-weight: 500;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--accent);
-  border: 1px solid currentColor;
-  border-radius: 2px;
-  padding: 0.05rem 0.35rem;
+  color: var(--paper);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  padding: 0.1rem 0.4rem;
   vertical-align: 0.1em;
   margin-left: 0.4rem;
+  white-space: nowrap;
 }
 
 /* Page title block for inner pages */

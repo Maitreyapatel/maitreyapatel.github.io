@@ -136,7 +136,7 @@ test.describe("denoising portrait", () => {
     await expect(page.locator("[data-textdiffuse]")).not.toHaveClass(/td-live/);
     await expect(page.locator(".tok.m")).toHaveCount(0);
     await expect(page.locator(".gen-noise")).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Research papers across the model lifecycle" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Research papers", exact: true })).toBeVisible();
     await context.close();
   });
 });
@@ -162,13 +162,13 @@ test.describe("publications", () => {
   test("home lifecycle stages deep-link to a filtered list", async ({ page }) => {
     await page.goto("/");
     await settle(page);
-    await page.locator("#stage-inference").getByRole("link", { name: /^All \d+/ }).click();
-    await expect(page).toHaveURL(/\/publications\/\?theme=inference$/);
-    await expect(page.getByRole("button", { name: /^Inference/ })).toHaveAttribute("aria-pressed", "true");
+    await page.locator("#stage-eval").getByRole("link", { name: /more/ }).click();
+    await expect(page).toHaveURL(/\/publications\/\?theme=eval$/);
+    await expect(page.getByRole("button", { name: /^Evaluation/ })).toHaveAttribute("aria-pressed", "true");
     const visible = page.locator(".pub:visible");
-    const n = Number(await page.getByRole("button", { name: /^Inference/ }).locator(".n").textContent());
+    const n = Number(await page.getByRole("button", { name: /^Evaluation/ }).locator(".n").textContent());
     await expect(visible).toHaveCount(n);
-    for (const topics of await visible.evaluateAll((els) => els.map((e) => e.dataset.topics))) expect(topics.split(" ")).toContain("inference");
+    for (const topics of await visible.evaluateAll((els) => els.map((e) => e.dataset.topics))) expect(topics.split(" ")).toContain("eval");
     // Every paper on the home page points at an entry that exists.
     await page.goto("/");
     const hrefs = await page.locator("main a[href^='/publications/#']").evaluateAll((as) => as.map((a) => a.getAttribute("href")));

@@ -20,18 +20,19 @@ projects:
     since: "2026" # TODO: exact start month, e.g. "Jan 2026"
     current: true
     text: >-
-      One diffusion model that understands and generates across modalities,
-      built for visual content creation. I work on both halves of making it real:
+      A single diffusion model for visual generation across image, video and
+      audio, built for content creation. I work on both halves of making it real:
     tracks:
       - label: Pretraining
-        text: Architecture and unified tokenization, then pretraining at scale.
+        text: Scaling laws, architecture design, and pretraining at scale on thousands of GPUs.
       - label: Post-training
         text: >-
-          RL alignment and inference-time steering, so the model is controllable
-          and reliable.
+          Joint RL post-training of the VLM and DiT, and block-causal
+          post-training of the omni model.
     media: {} # TODO: image or clip
 
   - title: LayerGen
+    org: Adobe
     since: "" # TODO: year
     text: >-
       TODO: one-line description of LayerGen.
@@ -40,10 +41,22 @@ projects:
     draft: true
 
   - title: MyPi
+    org: Personal project
     since: "2026"
+    current: true
     text: >-
-      A shared memory and autoresearch layer for coding agents (Pi, Claude Code,
-      Codex), so lessons from one session carry into the next.
+      Sessions end. Lessons shouldn’t. MyPi gives coding agents a memory: it
+      remembers how you work, brings back the right notes in your next session,
+      and runs experiments while you sleep. It works with Pi, Claude Code and
+      Codex, alone or as a team.
+    tracks:
+      - label: Memory
+        text: >-
+          When a session ends, MyPi keeps its preferences, decisions and lessons,
+          then recalls only the relevant ones, with citations, next time.
+      - label: Autoresearch
+        text: >-
+          A research run is a small team of agents, each trying one idea in a
+          private copy of your repo overnight, with findings ready by morning.
     href: "" # TODO: public link, if any
-    media: {} # TODO: image or clip
-    draft: true
+    media: { image: mypi.png, alt: "MyPi: Sessions end. Lessons shouldn’t. A chalkboard of session notes, three kept as lessons." }

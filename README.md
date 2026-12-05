@@ -9,11 +9,11 @@ All content lives in `src/data/`. You should rarely need to touch a component.
 | To change… | Edit |
 |---|---|
 | Name, role, intro paragraphs, profile links, CV PDF | `src/data/profile.yaml` |
-| "What I'm working on" (current focus panel, "Also building") | `src/data/now.yaml` |
+| "What I'm working on": one panel per project, with an optional image (`src/assets/now/`) or clip (`public/media/`) | `src/data/now.yaml` |
 | News | `src/data/news.yaml` (newest first) |
 | Experience, education, honors, talks, service | `src/data/cv.yaml` |
 | Publications | `src/data/papers.bib` |
-| Research pipeline (stages, highlighted papers + one-line results, publication filters) | `src/data/themes.yaml` |
+| Research pipeline (stages, highlighted papers + one-line results, lead figure, publication filters) | `src/data/themes.yaml` |
 
 ### Add a paper
 
@@ -37,7 +37,7 @@ Add an item at the top of `src/data/news.yaml`. `text` supports `**bold**` and `
 
 ### Drafts
 
-Entries under `also:` in `now.yaml` with `draft: true` appear in `npm run dev` (marked "draft") but never in a production build. Remove the flag once the entry is ready.
+Projects in `now.yaml` with `draft: true` appear in `npm run dev` (marked "draft") but never in a production build. Remove the flag once the entry is ready.
 
 ## Run locally
 

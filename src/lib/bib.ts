@@ -44,6 +44,7 @@ export interface Theme {
   label: string;
   why: string;
   papers?: { key: string; note: string }[];
+  figure?: string; // paper key whose preview leads the column (default: the first paper)
   earlier?: boolean;
 }
 export const THEMES: Theme[] = themeData.themes;

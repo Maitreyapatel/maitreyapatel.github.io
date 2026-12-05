@@ -136,7 +136,7 @@ test.describe("denoising portrait", () => {
     await expect(page.locator("[data-textdiffuse]")).not.toHaveClass(/td-live/);
     await expect(page.locator(".tok.m")).toHaveCount(0);
     await expect(page.locator(".gen-noise")).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Research across the model lifecycle" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Research papers across the model lifecycle" })).toBeVisible();
     await context.close();
   });
 });
@@ -187,6 +187,14 @@ test.describe("publications", () => {
     expect(text).toContain("International Conference on Computer Vision");
     expect(text).not.toMatch(/preview|selected|summary|featured|topic|short/);
   });
+});
+
+test("production home has no drafts, TODOs or empty media slots", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".slot")).toHaveCount(0);
+  await expect(page.locator(".draft-badge")).toHaveCount(0);
+  expect(await page.content()).not.toMatch(/TODO|LayerGen/);
+  await expect(page.locator("article.project")).not.toHaveCount(0);
 });
 
 test("old al-folio URLs redirect", async ({ page }) => {

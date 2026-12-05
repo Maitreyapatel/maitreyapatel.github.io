@@ -25,7 +25,7 @@ const filterHref = (key: string) => `/publications/?theme=${key}`;
 ---
 
 <section class="section wrap" aria-labelledby="research">
-  <SectionHead index="03" title="Research across the model lifecycle" id="research">
+  <SectionHead index="03" title="Research papers across the model lifecycle" id="research">
     <a slot="aside" class="all mono" href="/publications/">All {papers.length} papers →</a>
   </SectionHead>
   <p class="intro">{THEMES_INTRO}</p>
@@ -33,7 +33,7 @@ const filterHref = (key: string) => `/publications/?theme=${key}`;
   <ol class="pipeline">
     {
       stages.map((t, i) => {
-        const lead = t.items[0]?.paper;
+        const lead = t.figure ? find(t.figure) : t.items[0]?.paper;
         return (
           <li class="stage" id={`stage-${t.key}`}>
             <h3 class="head" id={`stage-${t.key}-title`}>

@@ -1,89 +1,136 @@
 ---
 /*
- * "What I'm working on": one panel for the current focus (its tracks and the
- * papers it builds on), then smaller "Also building" entries.
+ * "What I'm working on": one panel per project in now.yaml, text on the left
+ * and an image or short clip on the right.
  */
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import SectionHead from "./SectionHead.astro";
 import now from "../data/now.yaml";
-import { papers } from "../lib/bib";
 
-interface Also {
+interface Media {
+  image?: string;
+  video?: string;
+  poster?: string;
+  alt?: string;
+}
+interface Project {
   title: string;
+  org?: string;
   since?: string;
+  current?: boolean;
   text: string;
+  tracks?: { label: string; text: string }[];
   href?: string;
+  media?: Media;
   draft?: boolean;
 }
-const { focus } = now;
+
+const images = import.meta.glob<{ default: ImageMetadata }>("../assets/now/*.{png,jpg,jpeg,webp,gif}", { eager: true });
+const imageFor = (file: string) => {
+  const img = images[`../assets/now/${file}`]?.default;
+  if (!img) throw new Error(`now.yaml: image "${file}" not found in src/assets/now/`);
+  return img;
+};
+
 // Drafts (unfinished entries) show in `astro dev` and when PUBLIC_SHOW_DRAFTS=1, never in a normal build.
 const showDrafts = import.meta.env.DEV || import.meta.env.PUBLIC_SHOW_DRAFTS === "1";
-const also = ((now.also ?? []) as Also[]).filter((i) => showDrafts || !i.draft);
-const roots = (focus.buildsOn as string[]).map((key) => {
-  const p = papers.find((x) => x.key === key);
-  if (!p) throw new Error(`now.yaml: unknown paper "${key}" in buildsOn`);
-  return p;
-});
+const projects = (now.projects as Project[]).filter((p) => showDrafts || !p.draft);
+const hasMedia = (m?: Media) => !!(m?.image || m?.video);
 ---
 
 <section class="section wrap" aria-labelledby="now">
   <SectionHead index="01" title="What I’m working on" id="now" />
 
-  <article class="focus" aria-labelledby="focus-title">
-    <p class="meta mono">
-      <span class="live" aria-hidden="true"></span>
-      {focus.org} · {focus.since} – present
-    </p>
-    <h3 id="focus-title">{focus.title}</h3>
-    <p class="lede">{focus.text}</p>
-    <div class="tracks">
-      {
-        focus.tracks.map((t: { label: string; text: string }) => (
-          <div class="track">
-            <p class="k mono">{t.label}</p>
-            <p>{t.text}</p>
-          </div>
-        ))
-      }
-    </div>
-    <p class="roots">
-      <span class="k mono">Builds on</span>
-      {
-        roots.map((p, i) => (
-          <>
-            <a href={`/publications/#${p.key}`}>{p.short}</a>
-            {i < roots.length - 1 && <span class="sep" aria-hidden="true"> · </span>}
-          </>
-        ))
-      }
-    </p>
-  </article>
-
-  {
-    also.length > 0 && (
-      <div class="also">
-        <p class="k mono">Also building</p>
-        <ul class="ledger">
-          {also.map((i) => (
-            <li class:list={{ draft: i.draft }}>
-              <span class="ledger-when">{i.since}</span>
-              <p>
-                <strong>{i.href ? <a href={i.href}>{i.title}</a> : i.title}</strong>
-                {i.draft && <span class="badge draft-badge">draft</span>} {i.text}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    )
-  }
+  <div class="projects">
+    {
+      projects.map((p, i) => {
+        const showSlot = hasMedia(p.media) || import.meta.env.DEV;
+        const meta = [p.org, p.since && (p.current ? `${p.since} – present` : p.since)].filter(Boolean).join(" · ");
+        return (
+          <article class:list={["project", { draft: p.draft, "has-media": showSlot }]} aria-labelledby={`project-${i}`}>
+            <div class="text">
+              {(meta || p.draft) && (
+                <p class="meta mono">
+                  {p.current && <span class="live" aria-hidden="true" />}
+                  {meta}
+                  {p.draft && <span class="badge draft-badge">draft</span>}
+                </p>
+              )}
+              <h3 id={`project-${i}`}>{p.href ? <a href={p.href}>{p.title}</a> : p.title}</h3>
+              <p class="lede">{p.text}</p>
+              {p.tracks && (
+                <div class="tracks">
+                  {p.tracks.map((t) => (
+                    <div class="track">
+                      <p class="k mono">{t.label}</p>
+                      <p>{t.text}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            {showSlot && (
+              <figure class="media">
+                {p.media?.image ? (
+                  <Image src={imageFor(p.media.image)} alt={p.media.alt ?? ""} width={720} loading="lazy" />
+                ) : p.media?.video ? (
+                  <video
+                    data-now-video
+                    src={p.media.video}
+                    poster={p.media.poster}
+                    muted
+                    loop
+                    playsinline
+                    preload="metadata"
+                    aria-label={p.media.alt ?? p.title}
+                  />
+                ) : (
+                  <div class="slot mono" aria-hidden="true">
+                    <span>Image or video clip</span>
+                    <span>media: in now.yaml</span>
+                  </div>
+                )}
+              </figure>
+            )}
+          </article>
+        );
+      })
+    }
+  </div>
 </section>
 
+<script>
+  // Clips play muted while on screen; with reduced motion they wait for the visitor.
+  const motionOK = document.documentElement.classList.contains("motion-ok");
+  document.querySelectorAll<HTMLVideoElement>("[data-now-video]").forEach((v) => {
+    if (!motionOK || !("IntersectionObserver" in window)) {
+      v.controls = true;
+      return;
+    }
+    new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => (v.controls = true)) : v.pause()), {
+      threshold: 0.35,
+    }).observe(v);
+  });
+</script>
+
 <style>
-  .focus {
+  .projects {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .project {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    align-items: start;
     padding: clamp(1.25rem, 3vw, 2rem);
     background: var(--paper-2);
     border: 1px solid var(--rule);
     border-radius: 3px;
+  }
+  .project.has-media {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   }
   .meta {
     display: flex;
@@ -101,7 +148,7 @@ const roots = (focus.buildsOn as string[]).map((key) => {
   }
   h3 {
     margin-top: 0.6rem;
-    font-size: clamp(1.5rem, 3vw, 1.875rem);
+    font-size: clamp(1.375rem, 2.6vw, 1.75rem);
   }
   .lede {
     margin-top: 0.6rem;
@@ -111,7 +158,7 @@ const roots = (focus.buildsOn as string[]).map((key) => {
   .tracks {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem clamp(1.5rem, 4vw, 3rem);
+    gap: 1rem clamp(1.25rem, 3vw, 2rem);
     margin-top: 1.25rem;
   }
   .track {
@@ -128,39 +175,46 @@ const roots = (focus.buildsOn as string[]).map((key) => {
     text-transform: uppercase;
     color: var(--muted);
   }
-  .roots {
-    margin-top: 1.25rem;
-    font-size: 0.9375rem;
+  .media {
+    margin: 0;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--figure-bg);
+    border: 1px solid var(--rule);
   }
-  .roots .k {
-    margin-right: 0.75rem;
+  .media :global(img),
+  .media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
-  .roots a {
-    font-weight: 500;
-  }
-  .sep {
+  /* Dev-only reminder where a clip or image will go. */
+  .slot {
+    display: grid;
+    place-content: center;
+    gap: 0.25rem;
+    height: 100%;
+    text-align: center;
+    font-size: 0.75rem;
     color: var(--muted);
-  }
-  .also {
-    margin-top: 1.75rem;
-  }
-  .also .k {
-    margin-bottom: 0.25rem;
-  }
-  .also p {
-    color: var(--ink-2);
-    max-width: var(--measure);
-  }
-  .also strong {
-    color: var(--ink);
-    font-weight: 600;
+    background: repeating-linear-gradient(-45deg, transparent 0 10px, var(--paper-2) 10px 20px);
+    border: 1px dashed var(--rule-strong);
   }
   .draft-badge {
     color: #b25b00;
-    margin-right: 0.25rem;
+    margin-left: 0.25rem;
   }
   .draft {
-    opacity: 0.8;
+    opacity: 0.85;
+  }
+  @media (max-width: 860px) {
+    .project.has-media {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .media {
+      order: -1;
+    }
   }
   @media (max-width: 640px) {
     .tracks {

@@ -1,16 +1,17 @@
 # Research, as the lifecycle of a frontier generative model. Shown as the
-# "Research across the model lifecycle" pipeline on the home page and as the
+# "Research papers across the model lifecycle" pipeline on the home page and as the
 # filters on /publications/. Tag each paper in papers.bib with its stages:
 # `topic = {pretrain}` or `topic = {posttrain, eval}`.
 #
 #   label    stage name, also the filter chip on /publications/
 #   why      why a frontier lab needs this stage (one short line)
 #   papers   highlights, in order: `key` from papers.bib + a `note` of a few
-#            words on the result. The first paper's figure leads the column.
+#            words on the result. The first paper's figure leads the column,
+#            unless `figure` names another paper's key.
 #   earlier  true = a one-line "Earlier" note instead of a column
 
 intro: >-
-  Frontier models are pretrained, post-trained, steered and evaluated. My
+  Frontier models are pretrained, post-trained, steered and evaluated. My PhD
   research spans all four stages.
 
 themes:
@@ -40,9 +41,10 @@ themes:
   - key: eval
     label: Evaluation
     why: Progress depends on evals that catch what models still get wrong.
+    figure: patel2023conceptbed # Super-NaturalInstructions' figure is a dense text card
     papers:
-      - { key: patel2023conceptbed, note: Concept learning in text-to-image models }
       - { key: wang2022benchmarking, note: "1,600+ tasks for instruction following" }
+      - { key: patel2023conceptbed, note: Concept learning in text-to-image models }
       - { key: yilmaz2025voila, note: Analogical reasoning in multimodal LLMs }
 
   - key: speech

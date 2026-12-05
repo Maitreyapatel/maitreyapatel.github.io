@@ -1,33 +1,42 @@
-# "What I'm working on" on the home page.
+# "What I'm working on" on the home page: one panel per project, newest first.
 #
-# focus:  the main panel. `tracks` are the parallel strands of the work;
-#         `buildsOn` lists papers.bib keys this work grows out of.
-# also:   smaller entries underneath. `draft: true` shows a "draft" marker in
-#         `npm run dev` only and hides the entry from production builds.
+#   title, org, since   shown at the top of the panel; `current: true` adds the
+#                       accent dot and "– present"
+#   text                one or two sentences
+#   tracks              optional parallel strands of the work (label + text)
+#   href                optional link for the title
+#   media               optional image or short clip on the right of the panel:
+#                         { image: omni.png, alt: "…" }   file in src/assets/now/
+#                         { video: /media/omni.mp4, poster: /media/omni.jpg, alt: "…" }
+#                                                          files in public/media/
+#                       Clips play muted and looped while on screen (not with
+#                       reduced motion). Without media, `npm run dev` shows an
+#                       empty slot as a reminder; production simply leaves it out.
+#   draft               true = shown (marked "draft") in `npm run dev` only
 
-focus:
-  org: Adobe
-  since: "2026" # TODO: exact start month, e.g. "Jan 2026"
-  title: Unified omni diffusion models
-  text: >-
-    One diffusion model that understands and generates across modalities, built
-    for visual content creation. I work on both halves of making it real:
-  tracks:
-    - label: Pretraining
-      text: >-
-        Architecture and unified tokenization, then pretraining at scale.
-    - label: Post-training
-      text: >-
-        RL alignment and inference-time steering, so the model is controllable
-        and reliable.
-  buildsOn: [patel2026vibetoken, patel2024eclipse, pathiraja2025eraseflow, patel2024flowchef]
+projects:
+  - title: Unified omni diffusion models
+    org: Adobe
+    since: "2026" # TODO: exact start month, e.g. "Jan 2026"
+    current: true
+    text: >-
+      One diffusion model that understands and generates across modalities,
+      built for visual content creation. I work on both halves of making it real:
+    tracks:
+      - label: Pretraining
+        text: Architecture and unified tokenization, then pretraining at scale.
+      - label: Post-training
+        text: >-
+          RL alignment and inference-time steering, so the model is controllable
+          and reliable.
+    media: {} # TODO: image or clip
 
-also:
   - title: LayerGen
     since: "" # TODO: year
     text: >-
       TODO: one-line description of LayerGen.
     href: "" # TODO: repo, demo, video or paper link
+    media: {} # TODO: image or clip
     draft: true
 
   - title: MyPi
@@ -36,4 +45,5 @@ also:
       A shared memory and autoresearch layer for coding agents (Pi, Claude Code,
       Codex), so lessons from one session carry into the next.
     href: "" # TODO: public link, if any
+    media: {} # TODO: image or clip
     draft: true

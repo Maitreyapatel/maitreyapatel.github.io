@@ -28,8 +28,7 @@ panels:
       - title: Unified omni diffusion models
         kind: Foundation model
         text: >-
-          I am part of the team building one diffusion model that generates
-          image, video and audio. Making a single model good at all three at
+          Building one diffusion model that generates image, video and audio. Making a single model good at all three at
           once means designing the architecture, data and training recipe
           together, with pretraining runs that span thousands of GPUs. My work
           covers both ends:

@@ -1,0 +1,55 @@
+# Research themes. Shown as cards on the home page ("Research themes") and as
+# the filters on /publications/. Tag each paper in papers.bib with the themes it
+# belongs to: `topic = {control}` or, for several, `topic = {control, eval}`.
+#
+#   label     short tag, also the filter chip on /publications/
+#   title     the theme's headline on the home page
+#   blurb     one or two sentences, in plain language
+#   keywords  3-4 methods or areas a visitor might be looking for
+#   earlier   true = shown as a one-line "Earlier" note instead of a card
+
+- key: control
+  label: Control
+  title: Steering generation
+  blurb: >-
+    Making diffusion and flow models do what was asked, and nothing they
+    shouldn’t: training-free guidance in the vector field, editing the object a
+    phrase refers to, multi-concept personalization, concept erasure and
+    attribution.
+  keywords: [Rectified flow, Guidance, Editing, GFlowNets]
+
+- key: efficiency
+  label: Efficiency
+  title: Lean, scalable generators
+  blurb: >-
+    Getting more from less compute and data: a text-to-image prior with 3.3% of
+    the parameters, 1D tokenizers that scale with autoregressive models to any
+    resolution, and which captions models should learn from. The groundwork for
+    my current work on unified omni models.
+  keywords: [T2I priors, 1D tokenizers, Autoregressive, Training data]
+
+- key: understanding
+  label: Understanding
+  title: Compositional multimodal reasoning
+  blurb: >-
+    Teaching vision-language models to reason about composition, physical
+    properties and analogies, with synthetic hard negatives and counterfactual
+    video question answering.
+  keywords: [CLIP, Hard negatives, Video QA, MLLMs]
+
+- key: eval
+  label: Evaluation
+  title: Measuring what models miss
+  blurb: >-
+    Benchmarks that show where generative and multimodal models still fail:
+    learning new concepts, depicting actions, rendering text, spatial
+    visualization, and following unseen instructions.
+  keywords: [Benchmarks, Text-to-image, MLLMs, Instruction following]
+
+- key: speech
+  label: Speech
+  title: Speech conversion
+  earlier: true
+  blurb: >-
+    Voice and whisper-to-normal speech conversion with GANs, and dysarthria
+    severity classification.

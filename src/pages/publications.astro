@@ -2,13 +2,11 @@
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import Authors from "../components/Authors.astro";
-import { byYear, papers, TOPICS, type Topic } from "../lib/bib";
+import { byYear, papers, THEMES, papersIn } from "../lib/bib";
 import profile from "../data/profile.yaml";
 
 const groups = byYear();
-const counts = Object.fromEntries(
-  (Object.keys(TOPICS) as Topic[]).map((t) => [t, papers.filter((p) => p.topic === t).length]),
-);
+const counts = Object.fromEntries(THEMES.map((t) => [t.key, papersIn(t.key).length]));
 const scholar = profile.links.find((l: { label: string }) => l.label === "Google Scholar")?.href;
 ---
 
@@ -22,12 +20,12 @@ const scholar = profile.links.find((l: { label: string }) => l.label === "Google
       </p>
     </header>
 
-    <div class="filters" role="group" aria-label="Filter by topic" data-filters>
+    <div class="filters" role="group" aria-label="Filter by research theme" data-filters>
       <button type="button" aria-pressed="true" data-topic="all">All <span class="n">{papers.length}</span></button>
       {
-        (Object.entries(TOPICS) as [Topic, string][]).map(([t, label]) => (
-          <button type="button" aria-pressed="false" data-topic={t}>
-            {label} <span class="n">{counts[t]}</span>
+        THEMES.map((t) => (
+          <button type="button" aria-pressed="false" data-topic={t.key} title={t.title}>
+            {t.label} <span class="n">{counts[t.key]}</span>
           </button>
         ))
       }
@@ -40,7 +38,7 @@ const scholar = profile.links.find((l: { label: string }) => l.label === "Google
           <h2 id={`y${year}`} class="year-label mono">{year}</h2>
           <ol class="list">
             {list.map((p) => (
-              <li class="pub" data-topic={p.topic} id={p.key}>
+              <li class="pub" data-topics={p.topics.join(" ")} id={p.key}>
                 <div class="thumb" aria-hidden="true">
                   {p.preview && <Image src={p.preview} alt="" width={240} quality={75} loading="lazy" />}
                 </div>
@@ -94,11 +92,19 @@ const scholar = profile.links.find((l: { label: string }) => l.label === "Google
   const years = [...document.querySelectorAll<HTMLElement>("[data-year]")];
   const status = document.querySelector("[data-filter-status]");
 
-  function apply(topic: string) {
+  function apply(topic: string, push = true) {
+    if (!buttons.some((b) => b.dataset.topic === topic)) topic = "all";
     buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.topic === topic)));
+    if (push) {
+      const url = new URL(location.href);
+      if (topic === "all") url.searchParams.delete("theme");
+      else url.searchParams.set("theme", topic);
+      url.hash = "";
+      history.replaceState(null, "", url);
+    }
     let shown = 0;
     pubs.forEach((p) => {
-      const on = topic === "all" || p.dataset.topic === topic;
+      const on = topic === "all" || p.dataset.topics!.split(" ").includes(topic);
       p.hidden = !on;
       if (on) shown++;
     });
@@ -106,6 +112,9 @@ const scholar = profile.links.find((l: { label: string }) => l.label === "Google
     if (status) status.textContent = `${shown} publications shown`;
   }
   buttons.forEach((b) => b.addEventListener("click", () => apply(b.dataset.topic!)));
+  // Deep links from the home page's theme cards: /publications/?theme=control
+  const initial = new URLSearchParams(location.search).get("theme");
+  if (initial) apply(initial, false);
 
   document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((btn) =>
     btn.addEventListener("click", async () => {

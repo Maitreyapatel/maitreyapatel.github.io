@@ -1,0 +1,199 @@
+---
+/*
+ * A map of the research: one card per theme in themes.yaml, each listing its
+ * papers (highlights first) and linking to /publications/ filtered to it.
+ */
+import SectionHead from "./SectionHead.astro";
+import { THEMES, papersIn } from "../lib/bib";
+
+const SHOWN = 4;
+const cards = THEMES.filter((t) => !t.earlier).map((t) => ({ ...t, papers: papersIn(t.key) }));
+const earlier = THEMES.filter((t) => t.earlier).map((t) => {
+  const ps = papersIn(t.key);
+  const years = ps.map((p) => p.year);
+  return { ...t, count: ps.length, span: `${Math.min(...years)}–${Math.max(...years)}` };
+});
+const filterHref = (key: string) => `/publications/?theme=${key}`;
+---
+
+<section class="section wrap" aria-labelledby="research">
+  <SectionHead index="02" title="Research themes" id="research" />
+  <div class="themes">
+    {
+      cards.map((t, i) => (
+        <article class="theme" aria-labelledby={`theme-${t.key}`}>
+          <p class="tag mono">
+            <span class="idx" aria-hidden="true">{String.fromCharCode(65 + i)}</span>
+            {t.label}
+          </p>
+          <h3 id={`theme-${t.key}`}>{t.title}</h3>
+          <p class="blurb">{t.blurb}</p>
+          {t.keywords && (
+            <ul class="keywords" aria-label="Keywords">
+              {t.keywords.map((k) => (
+                <li>{k}</li>
+              ))}
+            </ul>
+          )}
+          <ul class="papers">
+            {t.papers.slice(0, SHOWN).map((p) => (
+              <li>
+                <a href={`/publications/#${p.key}`}>{p.short}</a>
+                <span class="venue mono">{p.label}</span>
+                {p.badge && <span class="badge">{p.badge}</span>}
+              </li>
+            ))}
+          </ul>
+          <a class="more mono" href={filterHref(t.key)}>
+            All {t.papers.length} papers →
+          </a>
+        </article>
+      ))
+    }
+  </div>
+  {
+    earlier.map((t) => (
+      <p class="earlier">
+        <span class="mono muted">Earlier</span>
+        <span>
+          <strong>{t.title}.</strong> {t.blurb} <a href={filterHref(t.key)}>{t.count} papers, {t.span} →</a>
+        </span>
+      </p>
+    ))
+  }
+</section>
+
+<style>
+  .themes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(2rem, 5vw, 4rem);
+  }
+  .theme {
+    display: flex;
+    flex-direction: column;
+    padding-block: 1.5rem 2rem;
+    border-top: 1px solid var(--rule);
+  }
+  /* The section rule already sits above the first row. */
+  .theme:nth-child(-n + 2) {
+    border-top: 0;
+    padding-top: 0.5rem;
+  }
+  .tag {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .idx {
+    display: inline-grid;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    color: var(--accent);
+    font-size: 0.6875rem;
+    letter-spacing: 0;
+  }
+  h3 {
+    margin-top: 0.65rem;
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+  .blurb {
+    margin-top: 0.6rem;
+    color: var(--ink-2);
+    font-size: 0.96875rem;
+  }
+  .keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .keywords li {
+    font-family: var(--mono);
+    font-size: 0.71875rem;
+    color: var(--ink-2);
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.1rem 0.45rem;
+  }
+  .papers {
+    margin: 1.1rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.9375rem;
+  }
+  .papers li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.55rem;
+  }
+  .papers a {
+    font-weight: 500;
+    text-decoration-color: var(--rule-strong);
+  }
+  .venue {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+  .papers .badge {
+    margin-left: 0;
+  }
+  .more {
+    margin-top: auto;
+    padding-top: 1rem;
+    align-self: flex-start;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .more:hover {
+    text-decoration: underline;
+  }
+  .earlier {
+    display: grid;
+    grid-template-columns: var(--ledger) minmax(0, 1fr);
+    gap: 0 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.9375rem;
+    color: var(--ink-2);
+  }
+  .earlier .mono {
+    padding-top: 0.15rem;
+  }
+  .earlier strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .earlier a {
+    white-space: nowrap;
+  }
+  @media (max-width: 760px) {
+    .themes {
+      grid-template-columns: 1fr;
+    }
+    .theme:nth-child(2) {
+      border-top: 1px solid var(--rule);
+      padding-top: 1.5rem;
+    }
+  }
+  @media (max-width: 640px) {
+    .earlier {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+  }
+</style>

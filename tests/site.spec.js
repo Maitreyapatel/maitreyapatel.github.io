@@ -126,9 +126,26 @@ test.describe("publications", () => {
     await expect(page.getByRole("button", { name: /^Speech/ })).toHaveAttribute("aria-pressed", "true");
     const visible = page.locator(".pub:visible");
     await expect(visible).toHaveCount(5);
-    for (const topic of await visible.evaluateAll((els) => els.map((e) => e.dataset.topic))) expect(topic).toBe("speech");
+    for (const topics of await visible.evaluateAll((els) => els.map((e) => e.dataset.topics))) expect(topics.split(" ")).toContain("speech");
     await page.getByRole("button", { name: /^All/ }).click();
     await expect(page.locator(".pub:visible")).toHaveCount(all);
+  });
+
+  test("home theme cards deep-link to a filtered list", async ({ page }) => {
+    await page.goto("/");
+    const card = page.locator("article", { has: page.getByRole("heading", { name: "Steering generation" }) });
+    await card.getByRole("link", { name: /^All \d+ papers/ }).click();
+    await expect(page).toHaveURL(/\/publications\/\?theme=control$/);
+    await expect(page.getByRole("button", { name: /^Control/ })).toHaveAttribute("aria-pressed", "true");
+    const visible = page.locator(".pub:visible");
+    const n = Number(await page.getByRole("button", { name: /^Control/ }).locator(".n").textContent());
+    await expect(visible).toHaveCount(n);
+    for (const topics of await visible.evaluateAll((els) => els.map((e) => e.dataset.topics))) expect(topics.split(" ")).toContain("control");
+    // Every paper link on the home cards points at an entry that exists.
+    await page.goto("/");
+    const hrefs = await page.locator(".themes a[href^='/publications/#']").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    expect(hrefs.length).toBeGreaterThan(8);
+    for (const href of hrefs) expect(bibKeys).toContain(href.split("#")[1]);
   });
 
   test("BibTeX copies a clean entry", async ({ page, context }) => {
@@ -140,7 +157,7 @@ test.describe("publications", () => {
     const text = await page.evaluate(() => navigator.clipboard.readText());
     expect(text).toContain("@inproceedings{patel2024flowchef,");
     expect(text).toContain("International Conference on Computer Vision");
-    expect(text).not.toMatch(/preview|selected|summary|featured/);
+    expect(text).not.toMatch(/preview|selected|summary|featured|topic|short/);
   });
 });
 

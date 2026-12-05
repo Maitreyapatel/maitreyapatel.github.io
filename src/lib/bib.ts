@@ -1,12 +1,15 @@
 import type { ImageMetadata } from "astro";
 import raw from "../data/papers.bib?raw";
+import themeData from "../data/themes.yaml";
 
 /*
  * papers.bib is the single source of truth for publications.
  * Standard fields: title, author, booktitle/journal, year, pages, organization.
  * Site fields: pdf, code, website, demo, data (links); preview (file in
  * src/assets/papers/); featured (home-page order); summary (one plain-language
- * line); topic (gen | mm | eval | speech); venue (label override).
+ * line); topic (one or more theme keys from themes.yaml, comma-separated);
+ * short (name used in lists, default: the title before its colon); venue
+ * (label override).
  */
 
 export interface Author {
@@ -25,7 +28,8 @@ export interface Paper {
   label: string; // "NeurIPS 2025"
   badge?: string; // "Spotlight"
   year: number;
-  topic: Topic;
+  topics: string[];
+  short: string; // "FlowChef"
   links: { label: string; href: string }[];
   href?: string; // primary link for the title
   preview?: ImageMetadata;
@@ -35,13 +39,15 @@ export interface Paper {
   bibtex: string;
 }
 
-export const TOPICS = {
-  gen: "Generation & control",
-  mm: "Multimodal & representations",
-  eval: "Benchmarks & evaluation",
-  speech: "Speech",
-} as const;
-export type Topic = keyof typeof TOPICS;
+export interface Theme {
+  key: string;
+  label: string;
+  title: string;
+  blurb: string;
+  keywords?: string[];
+  earlier?: boolean;
+}
+export const THEMES: Theme[] = themeData;
 
 const SELF = { first: "Maitreya", last: "Patel" };
 
@@ -197,21 +203,25 @@ function toPaper(e: RawEntry): Paper {
   const year = Number(f.year);
   const authors = parseAuthors(f.author);
   const links = LINKS.filter(([k]) => f[k]).map(([k, label]) => ({ label, href: f[k] }));
-  const topic = (f.topic || "gen") as Topic;
-  if (!(topic in TOPICS)) throw new Error(`papers.bib: unknown topic "${topic}" in ${e.key}`);
+  const topics = (f.topic || "").split(",").map((t) => t.trim()).filter(Boolean);
+  if (!topics.length) throw new Error(`papers.bib: ${e.key} needs a topic (a theme key from themes.yaml)`);
+  for (const t of topics)
+    if (!THEMES.some((th) => th.key === t)) throw new Error(`papers.bib: unknown topic "${t}" in ${e.key}`);
+  const title = cleanTex(f.title);
   const preview = previewFor(f.preview);
   if (f.preview && !preview) throw new Error(`papers.bib: preview "${f.preview}" not found for ${e.key}`);
   return {
     key: e.key,
     type: e.type,
-    title: cleanTex(f.title),
+    title,
+    short: f.short ? cleanTex(f.short) : title.split(":")[0].trim(),
     authors,
     hasEqual: authors.some((a) => a.equal),
     venue,
     label: f.venue ? cleanTex(f.venue) : `${venue} ${year}`,
     badge,
     year,
-    topic,
+    topics,
     links,
     href: f.website || f.pdf || f.code,
     preview,
@@ -229,6 +239,12 @@ export const papers: Paper[] = parseBib(raw)
 export const featured = papers
   .filter((p) => p.featured)
   .sort((a, b) => a.featured! - b.featured!);
+
+/** Papers in a theme: home-page highlights first, then newest. */
+export const papersIn = (key: string): Paper[] =>
+  papers
+    .filter((p) => p.topics.includes(key))
+    .sort((a, b) => (a.featured ?? 99) - (b.featured ?? 99) || b.year - a.year);
 
 export const byYear = (): [number, Paper[]][] => {
   const groups = new Map<number, Paper[]>();

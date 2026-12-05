@@ -13,6 +13,7 @@ All content lives in `src/data/`. You should rarely need to touch a component.
 | News | `src/data/news.yaml` (newest first) |
 | Experience, education, honors, talks, service | `src/data/cv.yaml` |
 | Publications | `src/data/papers.bib` |
+| Research themes (home cards, publication filters) | `src/data/themes.yaml` |
 
 ### Add a paper
 
@@ -21,7 +22,8 @@ Append a BibTeX entry to `src/data/papers.bib`. Besides the usual fields (`title
 ```bibtex
   pdf      = {https://arxiv.org/abs/…},   % links: pdf, code, website, demo, data
   preview  = {mypaper.png},               % file in src/assets/papers/
-  topic    = {gen},                       % gen | mm | eval | speech (filter chips)
+  topic    = {control, eval},             % one or more theme keys from themes.yaml
+  short    = {FlowChef},                  % name in theme lists (default: title before ":")
   featured = {3},                         % show on the home page, in this order
   summary  = {One plain-language line on why it matters.},
   venue    = {AAAI 2024},                 % optional label override

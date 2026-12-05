@@ -4,8 +4,11 @@ import Base from "../layouts/Base.astro";
 import Authors from "../components/Authors.astro";
 import { byYear, papers, THEMES, papersIn } from "../lib/bib";
 import profile from "../data/profile.yaml";
+import representative from "../data/representative.yaml";
 
 const groups = byYear();
+const rep = new Set<string>(representative.papers);
+for (const key of rep) if (!papers.some((p) => p.key === key)) throw new Error(`representative.yaml: unknown paper "${key}"`);
 const counts = Object.fromEntries(THEMES.map((t) => [t.key, papersIn(t.key).length]));
 const scholar = profile.links.find((l: { label: string }) => l.label === "Google Scholar")?.href;
 ---
@@ -22,6 +25,7 @@ const scholar = profile.links.find((l: { label: string }) => l.label === "Google
 
     <div class="filters" role="group" aria-label="Filter by research theme" data-filters>
       <button type="button" aria-pressed="true" data-topic="all">All <span class="n">{papers.length}</span></button>
+      <button type="button" aria-pressed="false" data-topic="representative">Representative <span class="n">{rep.size}</span></button>
       {
         THEMES.map((t) => (
           <button type="button" aria-pressed="false" data-topic={t.key} title={t.title}>
@@ -38,7 +42,7 @@ const scholar = profile.links.find((l: { label: string }) => l.label === "Google
           <h2 id={`y${year}`} class="year-label mono">{year}</h2>
           <ol class="list">
             {list.map((p) => (
-              <li class="pub" data-topics={p.topics.join(" ")} id={p.key}>
+              <li class="pub" data-topics={[...p.topics, ...(rep.has(p.key) ? ["representative"] : [])].join(" ")} id={p.key}>
                 <div class="thumb" aria-hidden="true">
                   {p.preview && <Image src={p.preview} alt="" width={240} quality={75} loading="lazy" />}
                 </div>

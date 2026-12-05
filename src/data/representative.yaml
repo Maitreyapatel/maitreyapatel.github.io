@@ -1,0 +1,12 @@
+# The "Representative" filter on /publications/: papers from papers.bib, by key.
+
+papers:
+  - patel2026vibetoken
+  - patel2024flowchef
+  - pathiraja2025eraseflow
+  - patel2024lambda
+  - pathiraja2025refedit
+  - kim2024wouaf
+  - wang2022benchmarking
+  - patel2023conceptbed
+  - patel2022cripp

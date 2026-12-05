@@ -159,6 +159,14 @@ test.describe("publications", () => {
     await expect(page.locator(".pub:visible")).toHaveCount(all);
   });
 
+  test("Representative filter shows the papers in representative.yaml", async ({ page }) => {
+    const keys = [...readFileSync("src/data/representative.yaml", "utf8").matchAll(/^\s+-\s+(\S+)/gm)].map((m) => m[1]);
+    await page.goto("/publications/?theme=representative");
+    await expect(page.getByRole("button", { name: /^Representative/ })).toHaveAttribute("aria-pressed", "true");
+    const ids = await page.locator(".pub:visible").evaluateAll((els) => els.map((e) => e.id));
+    expect(ids.sort()).toEqual([...keys].sort());
+  });
+
   test("home lifecycle stages deep-link to a filtered list", async ({ page }) => {
     await page.goto("/");
     await settle(page);

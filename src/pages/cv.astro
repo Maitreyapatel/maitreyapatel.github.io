@@ -1,0 +1,161 @@
+---
+import Base from "../layouts/Base.astro";
+import SectionHead from "../components/SectionHead.astro";
+import cv from "../data/cv.yaml";
+import profile from "../data/profile.yaml";
+import { papers } from "../lib/bib";
+
+type Row = { when: string; text?: string; href?: string };
+---
+
+<Base title="CV" current="cv" description={`Curriculum vitae of ${profile.name}, ${profile.role} at ${profile.org}.`}>
+  <div class="wrap">
+    <header class="page-head head">
+      <div>
+        <h1>Curriculum Vitae</h1>
+        <p>{profile.role}, {profile.org}. Generative models, diffusion and flow models, multimodal learning.</p>
+      </div>
+      <a class="button" href={profile.cv}>Download PDF</a>
+    </header>
+
+    <section class="section" aria-labelledby="cv-exp">
+      <SectionHead title="Experience" id="cv-exp" />
+      <ul class="ledger">
+        {
+          cv.experience.map((j: { when: string; role: string; org: string; text?: string; people?: string }) => (
+            <li>
+              <span class="ledger-when">{j.when}</span>
+              <div>
+                <p>
+                  <strong>{j.role}</strong>, {j.org}
+                </p>
+                {j.text && <p class="sub">{j.text}</p>}
+                {j.people && <p class="sub small">With {j.people}</p>}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="cv-edu">
+      <SectionHead title="Education" id="cv-edu" />
+      <ul class="ledger">
+        {
+          cv.education.map((e: { when: string; degree: string; school: string; detail?: string }) => (
+            <li>
+              <span class="ledger-when">{e.when}</span>
+              <div>
+                <p>
+                  <strong>{e.degree}</strong>, {e.school}
+                </p>
+                {e.detail && <p class="sub">{e.detail}</p>}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="cv-pubs">
+      <SectionHead title="Publications" id="cv-pubs" />
+      <p class="sub">
+        {papers.length} papers at venues including CVPR, ICCV, NeurIPS, ICLR, EMNLP, AAAI and TMLR.
+        <a href="/publications/">See the full list →</a>
+      </p>
+    </section>
+
+    <section class="section" aria-labelledby="cv-honors">
+      <SectionHead title="Honors" id="cv-honors" />
+      <ul class="ledger">
+        {
+          cv.honors.map((h: Row) => (
+            <li>
+              <span class="ledger-when">{h.when}</span>
+              <p>{h.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="cv-talks">
+      <SectionHead title="Invited talks" id="cv-talks" />
+      <ul class="ledger">
+        {
+          cv.talks.map((t: { when: string; title: string; venue: string; href?: string }) => (
+            <li>
+              <span class="ledger-when">{t.when}</span>
+              <div>
+                <p>{t.href ? <a href={t.href}>{t.title}</a> : t.title}</p>
+                <p class="sub">{t.venue}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="service">
+      <SectionHead title="Service" id="service" />
+      <ul class="ledger">
+        {
+          cv.service.organizing.map((s: Row) => (
+            <li>
+              <span class="ledger-when">{s.when}</span>
+              <div>
+                <p class="kind mono">Organizing</p>
+                <p>{s.href ? <a href={s.href}>{s.text}</a> : s.text}</p>
+              </div>
+            </li>
+          ))
+        }
+        <li>
+          <span class="ledger-when">Ongoing</span>
+          <div>
+            <p class="kind mono">Reviewing</p>
+            <p>{cv.service.reviewing.join(", ")}</p>
+          </div>
+        </li>
+        {
+          cv.service.teaching.map((s: Row) => (
+            <li>
+              <span class="ledger-when">{s.when}</span>
+              <div>
+                <p class="kind mono">Teaching</p>
+                <p>{s.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    max-width: var(--measure);
+  }
+  .small {
+    font-size: 0.875rem;
+  }
+  .kind {
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .section {
+    padding-top: clamp(2.5rem, 5vw, 3.5rem);
+  }
+</style>

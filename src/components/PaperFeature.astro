@@ -1,0 +1,102 @@
+---
+import { Image } from "astro:assets";
+import type { Paper } from "../lib/bib";
+import Authors from "./Authors.astro";
+
+interface Props {
+  paper: Paper;
+}
+const { paper: p } = Astro.props;
+---
+
+<article class="feature" aria-labelledby={`f-${p.key}`}>
+  <a class="thumb" href={p.href} tabindex="-1" aria-hidden="true">
+    {p.preview && <Image src={p.preview} alt="" width={520} quality={80} loading="lazy" />}
+  </a>
+  <div class="body">
+    <p class="venue mono">
+      {p.label}{p.badge && <span class="badge">{p.badge}</span>}
+    </p>
+    <h3 id={`f-${p.key}`}>
+      {p.href ? <a href={p.href}>{p.title}</a> : p.title}
+    </h3>
+    {p.summary && <p class="summary">{p.summary}</p>}
+    <Authors authors={p.authors} />
+    <ul class="linkrow">
+      {
+        p.links.map((l) => (
+          <li>
+            <a href={l.href}>
+              {l.label}
+              <span class="sr-only"> for {p.title}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</article>
+
+<style>
+  .feature {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 1.75rem;
+    padding-block: 1.6rem;
+    border-top: 1px solid var(--rule);
+  }
+  .feature:first-child {
+    border-top: 0;
+    padding-top: 0.25rem;
+  }
+  .thumb {
+    display: block;
+    align-self: start;
+    aspect-ratio: 16 / 10;
+    background: var(--figure-bg);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.4rem;
+    overflow: hidden;
+  }
+  .thumb :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: var(--figure-dim);
+  }
+  .venue {
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+  }
+  h3 {
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a:hover {
+    text-decoration: underline;
+  }
+  .summary {
+    margin-top: 0.5rem;
+    color: var(--ink-2);
+    max-width: var(--measure);
+  }
+  .body :global(.authors) {
+    margin-top: 0.5rem;
+  }
+  .linkrow {
+    margin-top: 0.65rem;
+  }
+  @media (max-width: 680px) {
+    .feature {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    .thumb {
+      max-width: 22rem;
+    }
+  }
+</style>

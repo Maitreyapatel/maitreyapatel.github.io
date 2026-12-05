@@ -1,0 +1,122 @@
+---
+import SectionHead from "./SectionHead.astro";
+import cv from "../data/cv.yaml";
+
+interface Job {
+  when: string;
+  role: string;
+  org: string;
+  text?: string;
+  people?: string;
+  home?: boolean;
+}
+const jobs = (cv.experience as Job[]).filter((j) => j.home);
+---
+
+<section class="section wrap" aria-labelledby="experience">
+  <SectionHead index="04" title="Experience" id="experience">
+    <a slot="aside" class="all mono" href="/cv/">Full CV →</a>
+  </SectionHead>
+  <div class="cols">
+    <ol class="ledger timeline">
+      {
+        jobs.map((j, i) => (
+          <li class:list={{ current: i === 0 }}>
+            <span class="ledger-when">{j.when}</span>
+            <div>
+              <p class="what">
+                <strong>{j.role}</strong>
+                <span class="org">{j.org}</span>
+              </p>
+              {j.text && <p class="text">{j.text}</p>}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <aside class="edu" aria-labelledby="edu-title">
+      <h3 id="edu-title" class="mono">Education</h3>
+      <ul>
+        {
+          cv.education.map((e: { when: string; degree: string; school: string }) => (
+            <li>
+              <p class="degree">{e.degree}</p>
+              <p class="muted">{e.school}</p>
+              <p class="mono muted when">{e.when}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+  .what {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.6rem;
+    align-items: baseline;
+  }
+  .org {
+    color: var(--ink-2);
+  }
+  .org::before {
+    content: "·";
+    margin-right: 0.6rem;
+    color: var(--muted);
+  }
+  .text {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    max-width: var(--measure);
+  }
+  .current .ledger-when {
+    color: var(--accent);
+  }
+  .edu h3 {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-block: 1rem 0.5rem;
+  }
+  .edu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .edu li p {
+    font-size: 0.9375rem;
+  }
+  .edu .when {
+    font-size: 0.75rem;
+  }
+  .degree {
+    color: var(--ink);
+  }
+  .all {
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .all:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 860px) {
+    .cols {
+      grid-template-columns: 1fr;
+    }
+    .edu {
+      border-top: 1px solid var(--rule);
+    }
+  }
+</style>

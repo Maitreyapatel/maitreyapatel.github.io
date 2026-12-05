@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .n { fill: #6b6f73 } .s { fill: #2b4acb }
+    @media (prefers-color-scheme: dark) { .n { fill: #94979b } .s { fill: #8fa3ff } }
+  </style>
+  <circle class="n" cx="5" cy="9" r="1.6"/>
+  <circle class="n" cx="9" cy="25" r="1.6"/>
+  <circle class="n" cx="25.5" cy="6.5" r="1.6"/>
+  <circle class="n" cx="27" cy="22" r="1.6"/>
+  <circle class="n" cx="11" cy="4" r="1.2"/>
+  <circle class="n" cx="21" cy="28" r="1.2"/>
+  <circle class="s" cx="16" cy="16" r="7"/>
+</svg>

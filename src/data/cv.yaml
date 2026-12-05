@@ -1,0 +1,90 @@
+# Source for the /cv/ page and the home-page experience timeline.
+# `home: true` puts an experience entry on the home page timeline.
+
+experience:
+  - when: 2026 –          # TODO: exact start month
+    role: Research Scientist
+    org: Adobe
+    text: Unified omni diffusion models; large-scale pretraining and post-training.
+    home: true
+  - when: Summer 2025
+    role: Research Intern
+    org: Adobe
+    text: Fast, scalable low-NFE image generative models.
+    people: Hareesh Ravi, Ajinkya Kale
+    home: true
+  - when: Spring 2025
+    role: Research Intern
+    org: Sony AI
+    text: VibeToken, scaling 1D image tokenization and generation across dynamic resolutions.
+    people: Jingtao Li, Weiming Zhuang, Lingjuan Lyu
+    home: true
+  - when: Summer 2024
+    role: Research Intern
+    org: Adobe
+    text: 3D-aware, object-centric controls for diffusion models.
+    people: Hareesh Ravi, Pranav Aggarwal, Yiru Shen, Ajinkya Kale
+    home: true
+  - when: 2022 – 2026     # TODO: confirm end year
+    role: Graduate Research Assistant
+    org: Arizona State University
+    text: Multimodal representation learning and controllable generative models.
+    people: Yezhou Yang
+    home: true
+  - when: Summer 2022
+    role: AI/ML Intern
+    org: LatentAI
+    text: Semantic segmentation model compression for edge devices.
+    people: Jan Ernst
+    home: true
+  - when: 2021 – 2022
+    role: Research Assistant
+    org: Arizona State University
+    text: Unsupervised aspect-based sentiment analysis.
+    people: Hasan Davulcu
+  - when: 2020
+    role: Data Science Associate
+    org: ZS Associates, AI-CoE
+    text: Transformers for rare-disease detection from tabular data.
+    home: true
+
+education:
+  - when: 2023 – 2026     # TODO: confirm graduation year
+    degree: Ph.D., Computer Science
+    school: Arizona State University
+    detail: "Advisors: Yezhou Yang and Chitta Baral"
+  - when: 2021 – 2022
+    degree: M.S., Computer Science (thesis)
+    school: Arizona State University
+    detail: "Thesis: Counterfactual reasoning for learning implicit physical properties"
+  - when: 2016 – 2020
+    degree: B.Tech., Information and Communication Technology
+    school: DA-IICT
+    detail: "Advisor: Hemant Patil"
+
+honors:
+  - { when: "2025", text: "Oral presentation (top 6%), ICLR DELTA Workshop (withdrawn)." }
+  - { when: "2024 – 25", text: "SCAI Graduate Ph.D. Scholarship, ASU." }
+  - { when: "2022 – 25", text: "Graduate College travel awards ($2,850+) to attend NeurIPS, ICLR, CVPR and AAAI." }
+  - { when: "2021", text: "Simon Fraser University M.S. research scholarship, $42,000 (declined)." }
+  - { when: "2020", text: "Dean's Award for Excellence in Research & Innovation, DA-IICT class of 2020." }
+  - { when: "2019", text: "Top 50 of 7,000 applicants, ZS Associates ML challenge." }
+
+talks:
+  - { when: "2024", title: "The role of representation learning in the era of large generative models", venue: "Frontier Topics in GenAI seminar" }
+  - { when: "2024", title: "Towards robust text-to-image generative models in a resource-efficient manner", venue: "RGMV tutorial, WACV 2024", href: "https://youtu.be/O9s2Fw9Nkrg" }
+  - { when: "2023", title: "Survey and trends in vision-language", venue: "Arizona State University" }
+  - { when: "2023", title: "Recent advances in generative models", venue: "DA-IICT" }
+  - { when: "2022", title: "Importance of counterfactual reasoning towards human-level intelligence", venue: "LatentAI" }
+  - { when: "2020", title: "MSpeC-Net: multi-domain speech conversion network", venue: "ICASSP 2020" }
+
+service:
+  organizing:
+    - { when: "Dec 2024", text: "Workshop on Responsibly Building the Next Generation of Multimodal Foundational Models, NeurIPS 2024", href: "https://asu-apg.github.io/rbfm/" }
+    - { when: "2024", text: "Frontier Topics in Generative AI seminar series (Spring and Fall)", href: "https://frontier-topics-in-genai-seminar.vercel.app/" }
+  reviewing: [ICML, NeurIPS, ICLR, EMNLP, AAAI, ICRA]
+  teaching:
+    - { when: "Fall 2023", text: "Student project mentor, CSE 576 Natural Language Processing, ASU" }
+    - { when: "Fall 2022", text: "Teaching assistant, CSE 408 Multimedia Information Systems, ASU" }
+    - { when: "Fall 2022", text: "Student project mentor, CSE 576 Natural Language Processing, ASU" }
+    - { when: "Summer 2019", text: "Teaching assistant, IEEE Summer School on Machine Learning, DA-IICT" }

@@ -1,0 +1,129 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
+
+const PAGES = ["/", "/publications/", "/cv/"];
+const bibKeys = [...readFileSync("src/data/papers.bib", "utf8").matchAll(/^@\w+\{([^,]+),/gm)].map((m) => m[1]);
+
+function trackErrors(page) {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("response", (r) => {
+    if (r.status() >= 400 && new URL(r.url()).hostname === "127.0.0.1") errors.push(`${r.status()} ${r.url()}`);
+  });
+  return errors;
+}
+
+async function loadLazyImages(page) {
+  await page.evaluate(async () => {
+    for (const img of document.querySelectorAll("img")) {
+      img.loading = "eager";
+      if (!img.complete) await new Promise((r) => img.addEventListener("load", r, { once: true }));
+    }
+  });
+}
+
+for (const path of PAGES) {
+  test(`${path} renders without errors, broken images or a11y violations`, async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await loadLazyImages(page);
+    const broken = await page.evaluate(() =>
+      [...document.images].filter((i) => !i.naturalWidth).map((i) => i.currentSrc),
+    );
+    expect(broken).toEqual([]);
+    const links = await page.evaluate(() => [...document.querySelectorAll("a")].filter((a) => !a.getAttribute("href")).length);
+    expect(links).toBe(0);
+    const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    const serious = axe.violations.filter((v) => ["serious", "critical"].includes(v.impact));
+    expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test(`${path} has no horizontal overflow on a 320px phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto(path);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
+
+test.describe("dark theme", () => {
+  test.use({ colorScheme: "dark" });
+  test("home page has no contrast violations in dark mode", async ({ page }) => {
+    await page.goto("/");
+    const axe = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+    expect(axe.violations.map((v) => v.nodes.map((n) => n.target).join(" | "))).toEqual([]);
+  });
+});
+
+test.describe("denoising portrait", () => {
+  test("plays once, ends at t = 0, and replays on click", async ({ page }) => {
+    await page.goto("/");
+    const fig = page.locator("[data-denoise]");
+    await expect(fig).toHaveClass(/is-playing/);
+    await expect(fig).toHaveClass(/is-done/, { timeout: 5000 });
+    await expect(fig.locator("[data-t]")).toHaveText("0.00");
+    await expect(fig.locator("img")).toBeVisible();
+    await page.getByRole("button", { name: "Replay the denoising animation" }).click();
+    await expect(fig).toHaveClass(/is-playing/);
+    await expect(fig).toHaveClass(/is-done/, { timeout: 5000 });
+  });
+
+  test("does not animate with reduced motion", async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto("/");
+    const fig = page.locator("[data-denoise]");
+    await expect(fig).toHaveClass(/is-static/);
+    await expect(page.locator("html")).not.toHaveClass(/motion-ok/);
+    await expect(fig.locator("canvas")).toBeHidden();
+    await expect(fig.locator("img")).toBeVisible();
+    await context.close();
+  });
+});
+
+test.describe("publications", () => {
+  test("lists every entry in papers.bib", async ({ page }) => {
+    await page.goto("/publications/");
+    for (const key of bibKeys) await expect(page.locator(`[id="${key}"]`)).toHaveCount(1);
+  });
+
+  test("topic filters show only matching papers", async ({ page }) => {
+    await page.goto("/publications/");
+    const all = await page.locator(".pub").count();
+    await page.getByRole("button", { name: /^Speech/ }).click();
+    await expect(page.getByRole("button", { name: /^Speech/ })).toHaveAttribute("aria-pressed", "true");
+    const visible = page.locator(".pub:visible");
+    await expect(visible).toHaveCount(5);
+    for (const topic of await visible.evaluateAll((els) => els.map((e) => e.dataset.topic))) expect(topic).toBe("speech");
+    await page.getByRole("button", { name: /^All/ }).click();
+    await expect(page.locator(".pub:visible")).toHaveCount(all);
+  });
+
+  test("BibTeX copies a clean entry", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/publications/");
+    const entry = page.locator('[id="patel2024flowchef"]');
+    await entry.getByText("BibTeX", { exact: true }).click();
+    await entry.getByRole("button", { name: "Copy" }).click();
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    expect(text).toContain("@inproceedings{patel2024flowchef,");
+    expect(text).toContain("International Conference on Computer Vision");
+    expect(text).not.toMatch(/preview|selected|summary|featured/);
+  });
+});
+
+test("old al-folio URLs redirect", async ({ page }) => {
+  await page.goto("/services/");
+  await expect(page).toHaveURL(/\/cv\/#service$/);
+  await expect(page.getByRole("heading", { name: "Service" })).toBeVisible();
+});
+
+test("CV PDF link resolves", async ({ request }) => {
+  const res = await request.get("/assets/pdf/Maitreya_June25.pdf");
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toContain("pdf");
+});

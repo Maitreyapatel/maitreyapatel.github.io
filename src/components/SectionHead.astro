@@ -1,0 +1,85 @@
+---
+/*
+ * Section heading with the site's one recurring ornament: a rule that starts
+ * as scattered samples and settles into a line, reading x_T → x_0.
+ * The dots are generated at build time from a seeded PRNG, so every heading
+ * gets its own, stable "noise".
+ */
+import { randomSource } from "../lib/text";
+
+interface Props {
+  index?: string;
+  title: string;
+  id?: string;
+  level?: 2 | 3;
+}
+const { index, title, id, level = 2 } = Astro.props;
+const Tag = `h${level}` as "h2" | "h3";
+
+const W = 132;
+const H = 12;
+const rand = randomSource([...title].reduce((s, c) => s + c.charCodeAt(0), 7));
+const gauss = () => {
+  const u = Math.max(rand(), 1e-6);
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
+};
+const dots = Array.from({ length: 34 }, (_, i) => {
+  const t = 1 - i / 33; // 1 = pure noise (left), 0 = clean (right)
+  const sigma = 3.6 * t * t;
+  return { x: 1 + (i / 33) * (W - 2), y: H / 2 + Math.max(-5, Math.min(5, gauss() * sigma)), r: 0.55 + 0.35 * (1 - t) };
+});
+---
+
+<div class="section-head">
+  <div class="label">
+    {index && <span class="index mono" aria-hidden="true">{index}</span>}
+    <Tag id={id}>{title}</Tag>
+    {Astro.slots.has("aside") && <span class="aside"><slot name="aside" /></span>}
+  </div>
+  <div class="rule" aria-hidden="true">
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} focusable="false">
+      {dots.map((d) => <circle cx={d.x.toFixed(2)} cy={d.y.toFixed(2)} r={d.r.toFixed(2)} />)}
+    </svg>
+    <span class="line"></span>
+  </div>
+</div>
+
+<style>
+  .section-head {
+    margin-bottom: 1.75rem;
+  }
+  .label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    margin-bottom: 0.7rem;
+  }
+  .index {
+    color: var(--muted);
+    min-width: 1.5rem;
+  }
+  h2 {
+    font-size: clamp(1.5rem, 3vw, 1.875rem);
+  }
+  h3 {
+    font-size: 1.375rem;
+  }
+  .aside {
+    margin-left: auto;
+  }
+  .rule {
+    display: flex;
+    align-items: center;
+    height: 12px;
+  }
+  svg {
+    flex: none;
+    fill: var(--muted);
+    opacity: 0.85;
+  }
+  .line {
+    flex: 1;
+    height: 1px;
+    background: var(--rule-strong);
+  }
+</style>

@@ -1,0 +1,38 @@
+---
+import type { Author } from "../lib/bib";
+
+interface Props {
+  authors: Author[];
+}
+const { authors } = Astro.props;
+const n = authors.length;
+const etAl = authors[n - 1]?.name === "et al.";
+const sep = (i: number) => {
+  if (i === n - 1) return "";
+  if (etAl || i < n - 2) return ", ";
+  return n > 2 ? ", and " : " and ";
+};
+---
+
+<p class="authors">
+  {
+    authors.map((a, i) => (
+      <>
+        {a.self ? <strong>{a.name}</strong> : a.name}
+        {a.equal && <span title="Equal contribution">*</span>}
+        {sep(i)}
+      </>
+    ))
+  }
+</p>
+
+<style>
+  .authors {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+</style>

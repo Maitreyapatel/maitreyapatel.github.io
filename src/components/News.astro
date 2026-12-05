@@ -1,0 +1,73 @@
+---
+import SectionHead from "./SectionHead.astro";
+import news from "../data/news.yaml";
+import { inline, monthYear } from "../lib/text";
+
+const SHOWN = 6;
+const items = (news as { date: string | Date; text: string }[]).map((n) => ({ ...monthYear(n.date), html: inline(n.text) }));
+const recent = items.slice(0, SHOWN);
+const earlier = items.slice(SHOWN);
+---
+
+<section class="section wrap" aria-labelledby="news">
+  <SectionHead index="03" title="News" id="news" />
+  <ul class="ledger">
+    {
+      recent.map((n) => (
+        <li>
+          <time class="ledger-when" datetime={n.iso}>{n.label}</time>
+          <p set:html={n.html} />
+        </li>
+      ))
+    }
+  </ul>
+  {
+    earlier.length > 0 && (
+      <details class="earlier">
+        <summary class="mono">Earlier news ({earlier.length})</summary>
+        <ul class="ledger">
+          {earlier.map((n) => (
+            <li>
+              <time class="ledger-when" datetime={n.iso}>{n.label}</time>
+              <p set:html={n.html} />
+            </li>
+          ))}
+        </ul>
+      </details>
+    )
+  }
+</section>
+
+<style>
+  p {
+    color: var(--ink-2);
+    max-width: var(--measure);
+  }
+  p :global(strong) {
+    color: var(--ink);
+  }
+  .earlier {
+    border-top: 1px solid var(--rule);
+  }
+  summary {
+    cursor: pointer;
+    padding-block: 0.85rem;
+    color: var(--ink-2);
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::before {
+    content: "+";
+    display: inline-block;
+    width: 1.25rem;
+    color: var(--muted);
+  }
+  details[open] summary::before {
+    content: "−";
+  }
+  summary:hover {
+    color: var(--accent);
+  }
+</style>

@@ -1,0 +1,52 @@
+# Newest first. `date` is YYYY-MM-DD; `text` supports **bold** and [links](url).
+# The home page shows the first 6 items; the rest sit under "Earlier".
+- date: 2026-03-01
+  text: "[VibeToken](https://arxiv.org/abs/2604.24885) accepted at **CVPR 2026**."
+- date: 2025-09-18
+  text: "[EraseFlow](https://eraseflow.github.io/) accepted at **NeurIPS 2025** as a Spotlight."
+- date: 2025-07-25
+  text: "[FlowChef](https://flowchef.github.io/) and [RefEdit](https://refedit.vercel.app/) accepted at **ICCV 2025**, where we also hosted a tutorial."
+- date: 2025-06-05
+  text: "Released [RefEdit](https://refedit.vercel.app/), instruction-based image editing for referring expressions."
+- date: 2025-01-22
+  text: "[Voilà](https://openreview.net/forum?id=q5MUMlHxpd) accepted at **ICLR 2025**."
+- date: 2024-11-29
+  text: "Released [FlowChef](https://flowchef.github.io/): training-, inversion- and gradient-free control of rectified-flow models."
+- date: 2024-10-31
+  text: "[λ-ECLIPSE](https://eclipse-t2i.github.io/Lambda-ECLIPSE/) accepted at **TMLR**."
+- date: 2024-09-20
+  text: "[TripletCLIP](https://tripletclip.github.io/) accepted at **NeurIPS 2024**, and one paper at **EMNLP 2024** Findings."
+- date: 2024-07-13
+  text: "Co-organizing the **NeurIPS 2024** workshop on [Responsibly Building the Next Generation of Multimodal Foundational Models](https://asu-apg.github.io/rbfm/)."
+- date: 2024-02-26
+  text: "[ECLIPSE](https://eclipse-t2i.vercel.app/) and [WOUAF](https://wouaf.vercel.app/) accepted at **CVPR 2024**."
+- date: 2024-02-24
+  text: "Presented [ConceptBed](https://conceptbed.github.io/) at **AAAI 2024**."
+- date: 2024-02-07
+  text: "Released [λ-ECLIPSE](https://eclipse-t2i.github.io/Lambda-ECLIPSE/), resource-efficient multi-subject text-to-image generation."
+- date: 2024-01-26
+  text: "Organizing the semester-long [Frontier Topics in GenAI](https://frontier-topics-in-genai-seminar.vercel.app/) seminar series."
+- date: 2024-01-08
+  text: "Invited talk at the [RGMV tutorial, WACV 2024](https://asu-apg.github.io/rgmv/): Towards Robust Text-to-Image Generative Models in a Resource-Efficient Manner ([recording](https://youtu.be/O9s2Fw9Nkrg))."
+- date: 2023-12-14
+  text: "ECLIPSE covered by [AK](https://x.com/_akhaliq/status/1734036192817971630) and [MarkTechPost](https://www.marktechpost.com/2023/12/13/this-ai-research-from-arizona-state-university-unveil-eclipse-a-novel-contrastive-learning-strategy-to-improve-the-text-to-image-non-diffusion-prior/)."
+- date: 2023-12-10
+  text: "Released [ECLIPSE](https://eclipse-t2i.vercel.app/), a resource-efficient text-to-image prior."
+- date: 2023-12-09
+  text: "[ConceptBed](https://conceptbed.github.io/) accepted at **AAAI 2024**."
+- date: 2023-11-02
+  text: "Received a $2,850 ASU GPSA group travel grant for NeurIPS 2023."
+- date: 2023-10-23
+  text: "Presenting two works at the Diffusion Models Workshop at **NeurIPS 2023**."
+- date: 2023-09-09
+  text: "Looking for students to work on compositional understanding in text-to-image models: [test-time plugins for Stable Diffusion](https://github.com/Maitreyapatel/Collection-of-Stable-Diffusion-Test-time-Plugins)."
+- date: 2023-06-08
+  text: "Two new preprints on arXiv: ConceptBed and WOUAF."
+- date: 2023-04-05
+  text: "Released [reliability-checklist](https://github.com/Maitreyapatel/reliability-checklist), a framework for holistic language-model evaluation."
+- date: 2022-11-04
+  text: "Defended my master's [thesis](https://www.proquest.com/openview/a3e03e583ae1ebb3be1004f80efc1261/1?pq-origsite=gscholar&cbl=18750&diss=y). Committee: Yezhou Yang (chair), Chitta Baral and Kookjin Lee."
+- date: 2022-10-06
+  text: "Two long papers accepted at the **EMNLP 2022** main conference."
+- date: 2022-08-02
+  text: "Continuing at ASU as a Ph.D. student."

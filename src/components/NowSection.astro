@@ -1,0 +1,55 @@
+---
+import SectionHead from "./SectionHead.astro";
+import now from "../data/now.yaml";
+
+interface Item {
+  title: string;
+  where?: string;
+  since?: string;
+  text: string;
+  href?: string;
+  draft?: boolean;
+}
+// Drafts (unfinished entries) show in `astro dev` and when PUBLIC_SHOW_DRAFTS=1, never in a normal build.
+const showDrafts = import.meta.env.DEV || import.meta.env.PUBLIC_SHOW_DRAFTS === "1";
+const items = (now as Item[]).filter((i) => showDrafts || !i.draft);
+---
+
+{
+  items.length > 0 && (
+    <section class="section wrap" aria-labelledby="now">
+      <SectionHead index="01" title="What I’m working on" id="now" />
+      <ul class="ledger">
+        {items.map((i) => (
+          <li class:list={{ draft: i.draft }}>
+            <span class="ledger-when">{[i.where, i.since && `${i.since} –`].filter(Boolean).join(" · ")}</span>
+            <div>
+              <h3>
+                {i.href ? <a href={i.href}>{i.title}</a> : i.title}
+                {i.draft && <span class="badge draft-badge">draft</span>}
+              </h3>
+              <p>{i.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  h3 {
+    font-size: 1.1875rem;
+    margin-bottom: 0.3rem;
+  }
+  p {
+    color: var(--ink-2);
+    max-width: var(--measure);
+  }
+  .draft-badge {
+    color: #b25b00;
+  }
+  .draft {
+    opacity: 0.8;
+  }
+</style>

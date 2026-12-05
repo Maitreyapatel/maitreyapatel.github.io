@@ -1,0 +1,95 @@
+---
+import DenoiseFigure from "./DenoiseFigure.astro";
+import profile from "../data/profile.yaml";
+import portrait from "../assets/portrait.jpg";
+import { inline } from "../lib/text";
+---
+
+<section class="hero wrap" aria-labelledby="hero-name">
+  <div class="intro">
+    <h1 id="hero-name">{profile.name}</h1>
+    <p class="role">
+      {profile.role}, <a href={profile.orgUrl}>{profile.org}</a>
+    </p>
+    <div class="pitch">
+      {profile.pitch.map((p: string) => <p set:html={inline(p)} />)}
+    </div>
+    <ul class="contact linkrow" aria-label="Profiles and contact">
+      <li><a href={profile.cv}>CV (PDF)</a></li>
+      <li><a href={`mailto:${profile.email}`}>Email</a></li>
+      {
+        profile.links.map((l: { label: string; href: string }) => (
+          <li>
+            <a href={l.href}>{l.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="previously">
+      <span class="mono muted">Previously</span>
+      {profile.previously.join(" · ")}
+    </p>
+  </div>
+  <div class="portrait">
+    <DenoiseFigure src={portrait} alt={`Portrait of ${profile.name}`} width={300} />
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+    padding-top: clamp(2.5rem, 7vw, 5rem);
+  }
+  h1 {
+    font-size: clamp(2.5rem, 6vw, 3.5rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  .role {
+    margin-top: 0.6rem;
+    font-size: 1.125rem;
+    color: var(--ink-2);
+  }
+  .pitch {
+    margin-top: 1.75rem;
+    max-width: var(--measure);
+    display: grid;
+    gap: 1rem;
+    font-size: 1.0625rem;
+    color: var(--ink-2);
+  }
+  .pitch :global(strong) {
+    color: var(--ink);
+  }
+  .contact {
+    margin-top: 1.75rem;
+  }
+  .previously {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.9375rem;
+    color: var(--ink-2);
+    max-width: var(--measure);
+  }
+  .previously .mono {
+    margin-right: 0.75rem;
+  }
+  .portrait {
+    padding-top: 0.5rem;
+  }
+  @media (max-width: 760px) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+    .portrait {
+      order: -1;
+      width: min(200px, 55vw);
+      padding-top: 0;
+    }
+  }
+</style>

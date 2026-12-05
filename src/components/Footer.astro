@@ -1,0 +1,55 @@
+---
+import profile from "../data/profile.yaml";
+
+const built = new Date();
+const updated = built.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+---
+
+<footer class="site-footer">
+  <div class="wrap foot">
+    <div>
+      <p class="who">{profile.name}</p>
+      <p class="muted small">{profile.role}, {profile.org}</p>
+    </div>
+    <ul class="linkrow">
+      <li><a href={`mailto:${profile.email}`}>Email</a></li>
+      {
+        profile.links.map((l: { label: string; href: string }) => (
+          <li>
+            <a href={l.href}>{l.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <div class="wrap">
+    <p class="mono muted colophon">© {built.getUTCFullYear()} · Last updated {updated}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: clamp(4rem, 9vw, 7rem);
+    border-top: 1px solid var(--rule);
+    padding-block: 2rem 2.5rem;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+  .who {
+    font-family: var(--serif);
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+  .small {
+    font-size: 0.9375rem;
+  }
+  .colophon {
+    margin-top: 1.5rem;
+    font-size: 0.75rem;
+  }
+</style>

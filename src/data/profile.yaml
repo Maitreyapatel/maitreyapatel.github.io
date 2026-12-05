@@ -1,0 +1,34 @@
+# Everything that describes you on the site. Edit here, not in the components.
+name: Maitreya Patel
+role: Research Scientist
+org: Adobe
+orgUrl: https://www.adobe.com/
+# One sentence for search results and link previews.
+description: >-
+  Maitreya Patel is a Research Scientist at Adobe building unified generative
+  models that understand and generate across modalities.
+
+# The two hero paragraphs. Markdown-style **bold** and [links](url) are supported.
+pitch:
+  - >-
+    I build **unified generative models**: single diffusion-based architectures
+    that natively understand and generate across modalities. At
+    [Adobe](https://www.adobe.com/) I work on pretraining and post-training
+    them at scale, for visual content creation.
+  - >-
+    My research spans architecture design and unified tokenization,
+    large-scale pretraining, RL alignment, and inference-time steering for
+    controllable and reliable generation. I completed my Ph.D. at Arizona
+    State University with [Yezhou Yang](https://yezhouyang.engineering.asu.edu)
+    and [Chitta Baral](https://cogintlab-asu.github.io/).
+
+previously: [Sony AI, Adobe Research (intern), Arizona State University, ZS Associates]
+
+cv: /assets/pdf/Maitreya_June25.pdf
+email: maitreya.patel@asu.edu
+
+links:
+  - { label: Google Scholar, href: "https://scholar.google.com/citations?user=z--mlKgAAAAJ" }
+  - { label: GitHub, href: "https://github.com/maitreyapatel" }
+  - { label: LinkedIn, href: "https://www.linkedin.com/in/maitreya-patel-a37a16139" }
+  - { label: X, href: "https://x.com/patelmaitreya" }

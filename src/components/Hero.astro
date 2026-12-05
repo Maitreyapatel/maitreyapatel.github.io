@@ -2,7 +2,7 @@
 import DenoiseFigure from "./DenoiseFigure.astro";
 import profile from "../data/profile.yaml";
 import portrait from "../assets/portrait.jpg";
-import { inline } from "../lib/text";
+import { inline, tokenize } from "../lib/text";
 ---
 
 <section class="hero wrap" aria-labelledby="hero-name">
@@ -11,8 +11,8 @@ import { inline } from "../lib/text";
     <p class="role">
       {profile.role}, <a href={profile.orgUrl}>{profile.org}</a>
     </p>
-    <div class="pitch">
-      {profile.pitch.map((p: string) => <p set:html={inline(p)} />)}
+    <div class="pitch" data-textdiffuse>
+      {profile.pitch.map((p: string) => <p set:html={tokenize(inline(p))} />)}
     </div>
     <ul class="contact linkrow" aria-label="Profiles and contact">
       <li><a href={profile.cv}>CV (PDF)</a></li>
@@ -34,6 +34,39 @@ import { inline } from "../lib/text";
     <DenoiseFigure src={portrait} alt={`Portrait of ${profile.name}`} width={300} />
   </div>
 </section>
+
+<script>
+  /*
+   * Masked (discrete) diffusion for the pitch, the language counterpart of the
+   * portrait's Gaussian diffusion. Each token i draws u_i ~ U(0, 1) and is
+   * revealed once ᾱ_t >= u_i, so the expected fraction of visible tokens equals
+   * the portrait's signal level ᾱ_t (a cosine masking schedule, as in MaskGIT).
+   * t and ᾱ_t come from the portrait's `diffusion:t` events: one clock, two modalities.
+   */
+  import { randomSource } from "../lib/text";
+
+  const root = document.querySelector<HTMLElement>("[data-textdiffuse]");
+  const fig = document.querySelector<HTMLElement>("[data-denoise]");
+  if (root && document.documentElement.classList.contains("motion-ok")) {
+    const toks = [...root.querySelectorAll<HTMLElement>(".tok")];
+    const rand = randomSource(1204);
+    const u = toks.map(() => rand());
+    let heard = false;
+    const set = (alphaBar: number) => {
+      toks.forEach((el, i) => el.classList.toggle("m", u[i] > alphaBar));
+      root.classList.toggle("td-active", alphaBar < 1);
+    };
+    set(0);
+    root.classList.add("td-live");
+    window.addEventListener("diffusion:t", (e) => {
+      heard = true;
+      set((e as CustomEvent<{ t: number; alphaBar: number }>).detail.alphaBar);
+    });
+    // The portrait may already have finished (or given up) before this ran.
+    if (!fig || fig.classList.contains("is-static") || fig.classList.contains("is-done")) set(1);
+    setTimeout(() => heard || set(1), 3000);
+  }
+</script>
 
 <style>
   .hero {
@@ -64,6 +97,41 @@ import { inline } from "../lib/text";
   }
   .pitch :global(strong) {
     color: var(--ink);
+  }
+
+  /* Text diffusion. Masked tokens keep their exact width (the text is still
+     there, just transparent), so nothing reflows as they resolve. */
+  :global(.motion-ok) .pitch:not(.td-live) {
+    visibility: hidden; /* until the script masks the tokens; never stuck: */
+    animation: td-fallback 0s linear 3s forwards;
+  }
+  @keyframes td-fallback {
+    to {
+      visibility: visible;
+    }
+  }
+  .pitch :global(.tok) {
+    position: relative;
+    transition: color 0.22s ease;
+  }
+  .pitch :global(.tok)::after {
+    content: "";
+    position: absolute;
+    inset: 0.34em 1.5px 0.2em;
+    border-radius: 2px;
+    background: var(--mask);
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    pointer-events: none;
+  }
+  .pitch :global(.tok.m) {
+    color: transparent;
+  }
+  .pitch :global(.tok.m)::after {
+    opacity: 1;
+  }
+  .pitch.td-active :global(a) {
+    text-decoration-color: transparent;
   }
   .contact {
     margin-top: 1.75rem;

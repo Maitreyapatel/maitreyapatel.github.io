@@ -52,8 +52,9 @@ npm test           # Playwright + axe checks against the build (run `npm run bui
 
 - Type: Source Serif 4 (headings), Inter (text), IBM Plex Mono (dates, venues, notation), all self-hosted.
 - One accent color. Colors are tokens in `src/styles/global.css`, with a dark theme that follows the OS setting.
-- The diffusion theme lives in two places only:
+- The diffusion theme lives in three places only:
   - `DenoiseFigure.astro`: the portrait is revealed once by running the forward process `x_t = √ᾱ_t·x₀ + √(1−ᾱ_t)·ε` (cosine schedule) in reverse. With reduced motion turned on, it is simply the photo.
+  - `Hero.astro`: at the same time, the intro paragraphs run masked (discrete) diffusion, the language counterpart. Each word or sub-word token starts masked and is revealed once ᾱ_t passes its random threshold, on the portrait's clock (`diffusion:t` events): one `t`, two modalities. Tokens are split at build time (`tokenize()` in `src/lib/text.ts`), so the text is always in the HTML and nothing reflows.
   - `SectionHead.astro`: each section rule starts as scattered samples and settles into a line.
 - Old al-folio URLs (`/services/`, `/news/`, `/projects/`, …) redirect via `astro.config.mjs`.
 

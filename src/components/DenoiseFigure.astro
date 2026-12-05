@@ -4,6 +4,9 @@
  *   x_t = sqrt(ᾱ_t) · x_0 + sqrt(1 − ᾱ_t) · ε,   ᾱ_t from the cosine schedule.
  * The real <img> is always in the HTML; the canvas is only an overlay, so with
  * reduced motion, no JS, or any failure, visitors simply see the photo.
+ *
+ * Every frame broadcasts { t, alphaBar } as a `diffusion:t` window event, so
+ * other modalities (the hero text) can denoise on the same clock and schedule.
  */
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
@@ -48,6 +51,8 @@ const height = Math.round((width * src.height) / src.width);
     return f(t) / f(0);
   };
   const easeInOut = (x: number) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
+  const emit = (t: number) =>
+    window.dispatchEvent(new CustomEvent("diffusion:t", { detail: { t, alphaBar: alphaBar(t) } }));
 
   function setup(fig: HTMLElement) {
     const img = fig.querySelector<HTMLImageElement>("img")!;
@@ -55,8 +60,12 @@ const height = Math.round((width * src.height) / src.width);
     const readout = fig.querySelector<HTMLElement>("[data-t]")!;
     const replay = fig.querySelector<HTMLButtonElement>("[data-replay]")!;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    if (!ctx || !document.documentElement.classList.contains("motion-ok")) {
+    const staticFallback = () => {
       fig.classList.add("is-static");
+      emit(0);
+    };
+    if (!ctx || !document.documentElement.classList.contains("motion-ok")) {
+      staticFallback();
       return;
     }
 
@@ -95,6 +104,7 @@ const height = Math.round((width * src.height) / src.width);
       }
       ctx!.putImageData(frame, 0, 0);
       readout.textContent = t.toFixed(2);
+      emit(t);
     }
 
     function play() {
@@ -120,10 +130,10 @@ const height = Math.round((width * src.height) / src.width);
       try {
         play();
       } catch {
-        fig.classList.add("is-static");
+        staticFallback();
       }
     };
-    (img.complete ? Promise.resolve() : img.decode()).then(start, () => fig.classList.add("is-static"));
+    (img.complete ? Promise.resolve() : img.decode()).then(start, staticFallback);
   }
 
   document.querySelectorAll<HTMLElement>("[data-denoise]").forEach(setup);

@@ -11,6 +11,7 @@
   --rule-strong: #cfcfc8;
   --accent: #2b4acb;
   --accent-wash: #eef1fb;
+  --mask: #e4e4de; /* a masked token in the hero's text diffusion */
   --figure-bg: #ffffff;
   --figure-dim: none;
 
@@ -37,6 +38,7 @@
     --rule-strong: #3a3d42;
     --accent: #8fa3ff;
     --accent-wash: #1b2038;
+    --mask: #2c2e33;
     --figure-bg: #e9e9e6;
     --figure-dim: brightness(0.94);
     color-scheme: dark;
@@ -52,6 +54,7 @@
   --rule-strong: #3a3d42;
   --accent: #8fa3ff;
   --accent-wash: #1b2038;
+  --mask: #2c2e33;
   --figure-bg: #e9e9e6;
   --figure-dim: brightness(0.94);
   color-scheme: dark;

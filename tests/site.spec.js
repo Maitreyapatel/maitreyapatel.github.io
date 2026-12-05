@@ -15,6 +15,13 @@ function trackErrors(page) {
   return errors;
 }
 
+// Let the hero's one-off denoising finish, so checks see the page at rest.
+async function settle(page) {
+  if (await page.locator("[data-denoise]").count())
+    await expect(page.locator("[data-denoise]")).toHaveClass(/is-done|is-static/, { timeout: 5000 });
+  await expect(page.locator(".tok.m")).toHaveCount(0);
+}
+
 async function loadLazyImages(page) {
   await page.evaluate(async () => {
     for (const img of document.querySelectorAll("img")) {
@@ -29,6 +36,7 @@ for (const path of PAGES) {
     const errors = trackErrors(page);
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await settle(page);
     await loadLazyImages(page);
     const broken = await page.evaluate(() =>
       [...document.images].filter((i) => !i.naturalWidth).map((i) => i.currentSrc),
@@ -54,6 +62,7 @@ test.describe("dark theme", () => {
   test.use({ colorScheme: "dark" });
   test("home page has no contrast violations in dark mode", async ({ page }) => {
     await page.goto("/");
+    await settle(page);
     const axe = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
     expect(axe.violations.map((v) => v.nodes.map((n) => n.target).join(" | "))).toEqual([]);
   });
@@ -72,6 +81,22 @@ test.describe("denoising portrait", () => {
     await expect(fig).toHaveClass(/is-done/, { timeout: 5000 });
   });
 
+  test("the pitch text denoises on the same clock and leaves the text intact", async ({ page }) => {
+    await page.goto("/");
+    const pitch = page.locator("[data-textdiffuse]");
+    const plain = await pitch.evaluate((el) => el.textContent.replace(/\s+/g, " ").trim());
+    await expect(page.locator("[data-denoise]")).toHaveClass(/is-done/, { timeout: 5000 });
+    await expect(page.locator(".tok.m")).toHaveCount(0);
+    await page.getByRole("button", { name: "Replay the denoising animation" }).click();
+    // Early in the replay most tokens are masked; by the end none are.
+    await expect.poll(() => page.locator(".tok.m").count()).toBeGreaterThan(20);
+    await expect(page.locator("[data-denoise]")).toHaveClass(/is-done/, { timeout: 5000 });
+    await expect(page.locator(".tok.m")).toHaveCount(0);
+    await expect(pitch).toBeVisible();
+    expect(await pitch.evaluate((el) => el.textContent.replace(/\s+/g, " ").trim())).toBe(plain);
+    expect(plain).toContain("unified generative models");
+  });
+
   test("does not animate with reduced motion", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();
@@ -81,6 +106,9 @@ test.describe("denoising portrait", () => {
     await expect(page.locator("html")).not.toHaveClass(/motion-ok/);
     await expect(fig.locator("canvas")).toBeHidden();
     await expect(fig.locator("img")).toBeVisible();
+    await expect(page.locator("[data-textdiffuse]")).toBeVisible();
+    await expect(page.locator("[data-textdiffuse]")).not.toHaveClass(/td-live/);
+    await expect(page.locator(".tok.m")).toHaveCount(0);
     await context.close();
   });
 });

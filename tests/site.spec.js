@@ -136,7 +136,7 @@ test.describe("denoising portrait", () => {
     await expect(page.locator("[data-textdiffuse]")).not.toHaveClass(/td-live/);
     await expect(page.locator(".tok.m")).toHaveCount(0);
     await expect(page.locator(".gen-noise")).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Research papers", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Previous research papers", exact: true })).toBeVisible();
     await context.close();
   });
 });

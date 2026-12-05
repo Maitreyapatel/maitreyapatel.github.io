@@ -1,5 +1,5 @@
 # Research, as the lifecycle of a frontier generative model. Shown as the
-# "Research papers" pipeline on the home page and as the
+# "Previous research papers" pipeline on the home page and as the
 # filters on /publications/. Tag each paper in papers.bib with its stages:
 # `topic = {pretrain}` or `topic = {posttrain, eval}`.
 #

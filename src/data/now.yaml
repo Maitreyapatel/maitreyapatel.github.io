@@ -38,14 +38,6 @@ panels:
               post-training of the omni model.
         media: {} # TODO: image or clip
 
-      - title: LayerGen
-        kind: Foundation model
-        text: >-
-          TODO: one-line description of LayerGen.
-        href: "" # TODO: repo, demo, video or paper link
-        media: {} # TODO: image or clip
-        draft: true
-
       - title: Diffusion language modeling
         kind: Research
         text: >-
@@ -57,6 +49,14 @@ panels:
         href: "" # TODO: the Fast-DiffusionGemma project page once it is live
         media: {} # TODO: a short clip of the 4-step demo from the project page
         draft: true # remove at release
+
+      - title: LayerGen
+        kind: Foundation model
+        text: >-
+          TODO: one-line description of LayerGen.
+        href: "" # TODO: repo, demo, video or paper link
+        media: {} # TODO: image or clip
+        draft: true
 
   - org: Personal project
     since: "2026"

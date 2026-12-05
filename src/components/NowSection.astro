@@ -1,12 +1,14 @@
 ---
 /*
- * "What I'm working on": one panel per project in now.yaml, text on the left
- * and an image or short clip on the right.
+ * "What I'm working on": one panel per organization in now.yaml (Adobe, a
+ * personal project...), each holding one or more projects. A project is a row:
+ * text on the left, an image or short clip on the right.
  */
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import SectionHead from "./SectionHead.astro";
 import now from "../data/now.yaml";
+import { inline } from "../lib/text";
 
 interface Media {
   image?: string;
@@ -16,14 +18,17 @@ interface Media {
 }
 interface Project {
   title: string;
-  org?: string;
-  since?: string;
-  current?: boolean;
   text: string;
   tracks?: { label: string; text: string }[];
   href?: string;
   media?: Media;
   draft?: boolean;
+}
+interface Panel {
+  org: string;
+  since?: string;
+  current?: boolean;
+  projects: Project[];
 }
 
 const images = import.meta.glob<{ default: ImageMetadata }>("../assets/now/*.{png,jpg,jpeg,webp,gif}", { eager: true });
@@ -35,65 +40,74 @@ const imageFor = (file: string) => {
 
 // Drafts (unfinished entries) show in `astro dev` and when PUBLIC_SHOW_DRAFTS=1, never in a normal build.
 const showDrafts = import.meta.env.DEV || import.meta.env.PUBLIC_SHOW_DRAFTS === "1";
-const projects = (now.projects as Project[]).filter((p) => showDrafts || !p.draft);
+const panels = (now.panels as Panel[])
+  .map((g) => ({ ...g, projects: g.projects.filter((p) => showDrafts || !p.draft) }))
+  .filter((g) => g.projects.length > 0);
 const hasMedia = (m?: Media) => !!(m?.image || m?.video);
 ---
 
 <section class="section wrap" aria-labelledby="now">
   <SectionHead index="01" title="What I’m working on" id="now" />
 
-  <div class="projects">
+  <div class="panels">
     {
-      projects.map((p, i) => {
-        const showSlot = hasMedia(p.media) || import.meta.env.DEV;
-        const when = p.since ? (p.current ? `${p.since} – present` : p.since) : "";
+      panels.map((g, gi) => {
+        const when = g.since ? (g.current ? `${g.since} – present` : g.since) : "";
         return (
-          <article class:list={["project", { draft: p.draft, "has-media": showSlot }]} aria-labelledby={`project-${i}`}>
-            <div class="text">
-              {(p.org || when || p.draft) && (
-                <p class="meta">
-                  {p.current && <span class="live" aria-hidden="true" />}
-                  {p.org && <span class="org">{p.org}</span>}
-                  {when && <span class="when mono">{when}</span>}
-                  {p.draft && <span class="badge draft-badge">draft</span>}
-                </p>
-              )}
-              <h3 id={`project-${i}`}>{p.href ? <a href={p.href}>{p.title}</a> : p.title}</h3>
-              <p class="lede">{p.text}</p>
-              {p.tracks && (
-                <div class="tracks">
-                  {p.tracks.map((t) => (
-                    <div class="track">
-                      <p class="k mono">{t.label}</p>
-                      <p>{t.text}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-            {showSlot && (
-              <figure class="media">
-                {p.media?.image ? (
-                  <Image src={imageFor(p.media.image)} alt={p.media.alt ?? ""} width={720} loading="lazy" />
-                ) : p.media?.video ? (
-                  <video
-                    data-now-video
-                    src={p.media.video}
-                    poster={p.media.poster}
-                    muted
-                    loop
-                    playsinline
-                    preload="metadata"
-                    aria-label={p.media.alt ?? p.title}
-                  />
-                ) : (
-                  <div class="slot mono" aria-hidden="true">
-                    <span>Image or video clip</span>
-                    <span>media: in now.yaml</span>
+          <article class="project" aria-labelledby={`panel-${gi}`}>
+            <p class="meta" id={`panel-${gi}`}>
+              {g.current && <span class="live" aria-hidden="true" />}
+              <span class="org">{g.org}</span>
+              {when && <span class="when mono">{when}</span>}
+              {g.projects.length > 1 && <span class="n mono">{g.projects.length} projects</span>}
+            </p>
+            {g.projects.map((p) => {
+              const showSlot = hasMedia(p.media) || import.meta.env.DEV;
+              return (
+                <div class:list={["item", { draft: p.draft, "has-media": showSlot }]}>
+                  <div class="text">
+                    <h3>
+                      {p.href ? <a href={p.href}>{p.title}</a> : p.title}
+                      {p.draft && <span class="badge draft-badge">draft</span>}
+                    </h3>
+                    <p class="lede" set:html={inline(p.text)} />
+                    {p.tracks && (
+                      <div class="tracks">
+                        {p.tracks.map((t) => (
+                          <div class="track">
+                            <p class="k mono">{t.label}</p>
+                            <p>{t.text}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                )}
-              </figure>
-            )}
+                  {showSlot && (
+                    <figure class="media">
+                      {p.media?.image ? (
+                        <Image src={imageFor(p.media.image)} alt={p.media.alt ?? ""} width={720} loading="lazy" />
+                      ) : p.media?.video ? (
+                        <video
+                          data-now-video
+                          src={p.media.video}
+                          poster={p.media.poster}
+                          muted
+                          loop
+                          playsinline
+                          preload="metadata"
+                          aria-label={p.media.alt ?? p.title}
+                        />
+                      ) : (
+                        <div class="slot mono" aria-hidden="true">
+                          <span>Image or video clip</span>
+                          <span>media: in now.yaml</span>
+                        </div>
+                      )}
+                    </figure>
+                  )}
+                </div>
+              );
+            })}
           </article>
         );
       })
@@ -116,22 +130,35 @@ const hasMedia = (m?: Media) => !!(m?.image || m?.video);
 </script>
 
 <style>
-  .projects {
+  .panels {
     display: grid;
     gap: 1.25rem;
   }
   .project {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(1.25rem, 3vw, 2.5rem);
-    align-items: start;
     padding: clamp(1.25rem, 3vw, 2rem);
     background: var(--paper-2);
     border: 1px solid var(--rule);
     border-radius: 3px;
   }
-  .project.has-media {
+  /* Each project is a row; rows inside one panel are divided by a hairline. */
+  .item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    align-items: start;
+    padding-top: 1.1rem;
+  }
+  .item + .item {
+    margin-top: 1.75rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .item.has-media {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  .n {
+    margin-left: auto;
+    color: var(--muted);
   }
   .meta {
     display: flex;
@@ -157,8 +184,10 @@ const hasMedia = (m?: Media) => !!(m?.image || m?.video);
     box-shadow: 0 0 0 3px var(--accent-wash);
   }
   h3 {
-    margin-top: 0.6rem;
     font-size: clamp(1.375rem, 2.6vw, 1.75rem);
+  }
+  .lede :global(strong) {
+    color: var(--ink);
   }
   .lede {
     margin-top: 0.6rem;
@@ -221,7 +250,7 @@ const hasMedia = (m?: Media) => !!(m?.image || m?.video);
     opacity: 0.85;
   }
   @media (max-width: 860px) {
-    .project.has-media {
+    .item.has-media {
       grid-template-columns: minmax(0, 1fr);
     }
     .media {

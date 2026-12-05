@@ -1,73 +1,77 @@
-# "What I'm working on" on the home page: one panel per project, newest first.
+# "What I'm working on" on the home page: one panel per organization, each
+# holding one or more projects.
 #
-#   title, org, since   shown at the top of the panel; `current: true` adds the
-#                       accent dot and "– present"
-#   text                one or two sentences
-#   tracks              optional parallel strands of the work (label + text)
-#   href                optional link for the title
-#   media               optional image or short clip on the right of the panel:
-#                         { image: omni.png, alt: "…" }   file in src/assets/now/
-#                         { video: /media/omni.mp4, poster: /media/omni.jpg, alt: "…" }
-#                                                          files in public/media/
-#                       Clips play muted and looped while on screen (not with
-#                       reduced motion). Without media, `npm run dev` shows an
-#                       empty slot as a reminder; production simply leaves it out.
-#   draft               true = shown (marked "draft") in `npm run dev` only
+# Panel:   org, since          shown in the panel header; `current: true` adds the
+#                              accent dot and "– present"
+#          projects            the projects inside the panel, in order
+# Project: title, text         text supports **bold** and [links](url)
+#          tracks              optional parallel strands of the work (label + text)
+#          href                optional link for the title
+#          media               optional image or short clip on the right:
+#                                { image: omni.png, alt: "…" }   file in src/assets/now/
+#                                { video: /media/omni.mp4, poster: /media/omni.jpg, alt: "…" }
+#                                                                 files in public/media/
+#                              Clips play muted and looped while on screen (not with
+#                              reduced motion). Without media, `npm run dev` shows an
+#                              empty slot as a reminder; production leaves it out.
+#          draft               true = shown (marked "draft") in `npm run dev` only
 
-projects:
-  - title: Unified omni diffusion models
-    org: Adobe
+panels:
+  - org: Adobe
     since: "2026" # TODO: exact start month, e.g. "Jan 2026"
     current: true
-    text: >-
-      A single diffusion model for visual generation across image, video and
-      audio, built for content creation. I work on both halves of making it real:
-    tracks:
-      - label: Pretraining
-        text: Scaling laws, architecture design, and pretraining at scale on thousands of GPUs.
-      - label: Post-training
+    projects:
+      - title: Unified omni diffusion models
         text: >-
-          Joint RL post-training of the VLM and DiT, and block-causal
-          post-training of the omni model.
-    media: {} # TODO: image or clip
+          A single diffusion model for visual generation across image, video and
+          audio, built for content creation. I work on both halves of making it
+          real:
+        tracks:
+          - label: Pretraining
+            text: Scaling laws, architecture design, and pretraining at scale on thousands of GPUs.
+          - label: Post-training
+            text: >-
+              Joint RL post-training of the VLM and DiT, and block-causal
+              post-training of the omni model.
+        media: {} # TODO: image or clip
 
-  - title: Fast-DiffusionGemma
-    org: "" # TODO: Adobe, academic or independent?
+      - title: Diffusion language modeling
+        text: >-
+          Language models that generate whole blocks of text in parallel, in a
+          handful of denoising steps, instead of one token at a time. The first
+          project at scale is **Fast-DiffusionGemma**: an improved DiffusionGemma
+          that generates in just 4 steps, faster even than Google DeepMind’s
+          official distilled DiffusionGemma.
+        href: "" # TODO: the Fast-DiffusionGemma project page once it is live
+        media: {} # TODO: a short clip of the 4-step demo from the project page
+        draft: true # remove at release
+
+      - title: LayerGen
+        text: >-
+          TODO: one-line description of LayerGen.
+        href: "" # TODO: repo, demo, video or paper link
+        media: {} # TODO: image or clip
+        draft: true
+
+  - org: Personal project
     since: "2026"
     current: true
-    text: >-
-      Diffusion language models: an improved DiffusionGemma that generates text
-      in just 4 denoising steps. First paper coming soon.
-    href: "" # TODO: the project page URL once it is live
-    media: {} # TODO: a short clip of the 4-step demo from the project page
-    draft: true # remove at release
-
-  - title: LayerGen
-    org: Adobe
-    since: "" # TODO: year
-    text: >-
-      TODO: one-line description of LayerGen.
-    href: "" # TODO: repo, demo, video or paper link
-    media: {} # TODO: image or clip
-    draft: true
-
-  - title: MyPi
-    org: Personal project
-    since: "2026"
-    current: true
-    text: >-
-      Sessions end. Lessons shouldn’t. MyPi gives coding agents a memory: it
-      remembers how you work, brings back the right notes in your next session,
-      and runs experiments while you sleep. It works with Pi, Claude Code and
-      Codex, alone or as a team.
-    tracks:
-      - label: Memory
+    projects:
+      - title: MyPi
         text: >-
-          When a session ends, MyPi keeps its preferences, decisions and lessons,
-          then recalls only the relevant ones, with citations, next time.
-      - label: Autoresearch
-        text: >-
-          A research run is a small team of agents, each trying one idea in a
-          private copy of your repo overnight, with findings ready by morning.
-    href: "" # TODO: public link, if any
-    media: { image: mypi.png, alt: "MyPi: Sessions end. Lessons shouldn’t. A chalkboard of session notes, three kept as lessons." }
+          Sessions end. Lessons shouldn’t. MyPi gives coding agents a memory: it
+          remembers how you work, brings back the right notes in your next
+          session, and runs experiments while you sleep. It works with Pi, Claude
+          Code and Codex, alone or as a team.
+        tracks:
+          - label: Memory
+            text: >-
+              When a session ends, MyPi keeps its preferences, decisions and
+              lessons, then recalls only the relevant ones, with citations, next
+              time.
+          - label: Autoresearch
+            text: >-
+              A research run is a small team of agents, each trying one idea in a
+              private copy of your repo overnight, with findings ready by morning.
+        href: "" # TODO: public link, if any
+        media: { image: mypi.png, alt: "MyPi: Sessions end. Lessons shouldn’t. A chalkboard of session notes, three kept as lessons." }

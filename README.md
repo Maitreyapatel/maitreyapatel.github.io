@@ -9,7 +9,7 @@ All content lives in `src/data/`. You should rarely need to touch a component.
 | To change… | Edit |
 |---|---|
 | Name, role, intro paragraphs, profile links, CV PDF | `src/data/profile.yaml` |
-| "What I'm working on": one panel per project, with an optional image (`src/assets/now/`) or clip (`public/media/`) | `src/data/now.yaml` |
+| "What I'm working on": one panel per organization (e.g. all Adobe projects together), each project with an optional image (`src/assets/now/`) or clip (`public/media/`) | `src/data/now.yaml` |
 | News | `src/data/news.yaml` (newest first) |
 | Experience, education, honors, talks, service | `src/data/cv.yaml` |
 | Publications | `src/data/papers.bib` |

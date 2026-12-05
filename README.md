@@ -9,11 +9,11 @@ All content lives in `src/data/`. You should rarely need to touch a component.
 | To change… | Edit |
 |---|---|
 | Name, role, intro paragraphs, profile links, CV PDF | `src/data/profile.yaml` |
-| "What I'm working on" | `src/data/now.yaml` |
+| "What I'm working on" (current focus panel, "Also building") | `src/data/now.yaml` |
 | News | `src/data/news.yaml` (newest first) |
 | Experience, education, honors, talks, service | `src/data/cv.yaml` |
 | Publications | `src/data/papers.bib` |
-| Research by lifecycle stage (home cards, publication filters) | `src/data/themes.yaml` |
+| Research pipeline (stages, highlighted papers + one-line results, publication filters) | `src/data/themes.yaml` |
 
 ### Add a paper
 
@@ -24,8 +24,8 @@ Append a BibTeX entry to `src/data/papers.bib`. Besides the usual fields (`title
   preview  = {mypaper.png},               % file in src/assets/papers/
   topic    = {posttrain, eval},           % one or more stage keys from themes.yaml
   short    = {FlowChef},                  % name in theme lists (default: title before ":")
-  featured = {3},                         % show on the home page, in this order
-  summary  = {One plain-language line on why it matters.},
+  featured = {3},                         % listed first within its theme
+  summary  = {One plain-language line on why it matters.},   % kept for reference
   venue    = {AAAI 2024},                 % optional label override
 ```
 
@@ -37,7 +37,7 @@ Add an item at the top of `src/data/news.yaml`. `text` supports `**bold**` and `
 
 ### Drafts
 
-Entries in `now.yaml` with `draft: true` appear in `npm run dev` (marked "draft") but never in a production build. Remove the flag once the entry is ready.
+Entries under `also:` in `now.yaml` with `draft: true` appear in `npm run dev` (marked "draft") but never in a production build. Remove the flag once the entry is ready.
 
 ## Run locally
 

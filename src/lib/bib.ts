@@ -1,14 +1,13 @@
 import type { ImageMetadata } from "astro";
 import raw from "../data/papers.bib?raw";
 import themeData from "../data/themes.yaml";
-import { inline } from "./text";
 
 /*
  * papers.bib is the single source of truth for publications.
  * Standard fields: title, author, booktitle/journal, year, pages, organization.
  * Site fields: pdf, code, website, demo, data (links); preview (file in
- * src/assets/papers/); featured (home-page order); summary (one plain-language
- * line); topic (one or more lifecycle-stage keys from themes.yaml, comma-separated);
+ * src/assets/papers/); featured (order among a theme's papers); summary (one
+ * plain-language line, kept for reference); topic (one or more lifecycle-stage keys from themes.yaml, comma-separated);
  * short (name used in lists, default: the title before its colon); venue
  * (label override).
  */
@@ -43,10 +42,8 @@ export interface Paper {
 export interface Theme {
   key: string;
   label: string;
-  title: string;
-  need?: string;
-  work: string;
-  keywords?: string[];
+  why: string;
+  papers?: { key: string; note: string }[];
   earlier?: boolean;
 }
 export const THEMES: Theme[] = themeData.themes;
@@ -238,23 +235,6 @@ function toPaper(e: RawEntry): Paper {
 export const papers: Paper[] = parseBib(raw)
   .map(toPaper)
   .sort((a, b) => b.year - a.year);
-
-export const featured = papers
-  .filter((p) => p.featured)
-  .sort((a, b) => a.featured! - b.featured!);
-
-/**
- * Inline formatter for theme text: inline() plus `@key` citations, rendered as
- * the paper's short name (linked to its entry on /publications/) and venue.
- */
-export function cite(src: string): string {
-  return inline(src).replace(/@([A-Za-z][\w-]*\d{4}[\w-]*)/g, (_, key: string) => {
-    const p = papers.find((x) => x.key === key);
-    if (!p) throw new Error(`themes.yaml: unknown paper @${key}`);
-    const badge = p.badge ? `, <span class="cite-badge">${p.badge}</span>` : "";
-    return `<a class="cite" href="/publications/#${p.key}">${p.short}</a> <span class="cite-venue">(${p.label}${badge})</span>`;
-  });
-}
 
 /** Papers in a theme: home-page highlights first, then newest. */
 export const papersIn = (key: string): Paper[] =>

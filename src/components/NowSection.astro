@@ -1,55 +1,170 @@
 ---
+/*
+ * "What I'm working on": one panel for the current focus (its tracks and the
+ * papers it builds on), then smaller "Also building" entries.
+ */
 import SectionHead from "./SectionHead.astro";
 import now from "../data/now.yaml";
+import { papers } from "../lib/bib";
 
-interface Item {
+interface Also {
   title: string;
-  where?: string;
   since?: string;
   text: string;
   href?: string;
   draft?: boolean;
 }
+const { focus } = now;
 // Drafts (unfinished entries) show in `astro dev` and when PUBLIC_SHOW_DRAFTS=1, never in a normal build.
 const showDrafts = import.meta.env.DEV || import.meta.env.PUBLIC_SHOW_DRAFTS === "1";
-const items = (now as Item[]).filter((i) => showDrafts || !i.draft);
+const also = ((now.also ?? []) as Also[]).filter((i) => showDrafts || !i.draft);
+const roots = (focus.buildsOn as string[]).map((key) => {
+  const p = papers.find((x) => x.key === key);
+  if (!p) throw new Error(`now.yaml: unknown paper "${key}" in buildsOn`);
+  return p;
+});
 ---
 
-{
-  items.length > 0 && (
-    <section class="section wrap" aria-labelledby="now">
-      <SectionHead index="01" title="What I’m working on" id="now" />
-      <ul class="ledger">
-        {items.map((i) => (
-          <li class:list={{ draft: i.draft }}>
-            <span class="ledger-when">{[i.where, i.since && `${i.since} –`].filter(Boolean).join(" · ")}</span>
-            <div>
-              <h3>
-                {i.href ? <a href={i.href}>{i.title}</a> : i.title}
-                {i.draft && <span class="badge draft-badge">draft</span>}
-              </h3>
-              <p>{i.text}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
+<section class="section wrap" aria-labelledby="now">
+  <SectionHead index="01" title="What I’m working on" id="now" />
+
+  <article class="focus" aria-labelledby="focus-title">
+    <p class="meta mono">
+      <span class="live" aria-hidden="true"></span>
+      {focus.org} · {focus.since} – present
+    </p>
+    <h3 id="focus-title">{focus.title}</h3>
+    <p class="lede">{focus.text}</p>
+    <div class="tracks">
+      {
+        focus.tracks.map((t: { label: string; text: string }) => (
+          <div class="track">
+            <p class="k mono">{t.label}</p>
+            <p>{t.text}</p>
+          </div>
+        ))
+      }
+    </div>
+    <p class="roots">
+      <span class="k mono">Builds on</span>
+      {
+        roots.map((p, i) => (
+          <>
+            <a href={`/publications/#${p.key}`}>{p.short}</a>
+            {i < roots.length - 1 && <span class="sep" aria-hidden="true"> · </span>}
+          </>
+        ))
+      }
+    </p>
+  </article>
+
+  {
+    also.length > 0 && (
+      <div class="also">
+        <p class="k mono">Also building</p>
+        <ul class="ledger">
+          {also.map((i) => (
+            <li class:list={{ draft: i.draft }}>
+              <span class="ledger-when">{i.since}</span>
+              <p>
+                <strong>{i.href ? <a href={i.href}>{i.title}</a> : i.title}</strong>
+                {i.draft && <span class="badge draft-badge">draft</span>} {i.text}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+</section>
 
 <style>
-  h3 {
-    font-size: 1.1875rem;
-    margin-bottom: 0.3rem;
+  .focus {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
   }
-  p {
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--muted);
+  }
+  /* A static "current" marker: no animation, just the accent. */
+  .live {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-wash);
+  }
+  h3 {
+    margin-top: 0.6rem;
+    font-size: clamp(1.5rem, 3vw, 1.875rem);
+  }
+  .lede {
+    margin-top: 0.6rem;
+    max-width: var(--measure);
+    color: var(--ink-2);
+  }
+  .tracks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem clamp(1.5rem, 4vw, 3rem);
+    margin-top: 1.25rem;
+  }
+  .track {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .track p:last-child {
+    margin-top: 0.25rem;
+    color: var(--ink);
+  }
+  .k {
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .roots {
+    margin-top: 1.25rem;
+    font-size: 0.9375rem;
+  }
+  .roots .k {
+    margin-right: 0.75rem;
+  }
+  .roots a {
+    font-weight: 500;
+  }
+  .sep {
+    color: var(--muted);
+  }
+  .also {
+    margin-top: 1.75rem;
+  }
+  .also .k {
+    margin-bottom: 0.25rem;
+  }
+  .also p {
     color: var(--ink-2);
     max-width: var(--measure);
   }
+  .also strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
   .draft-badge {
     color: #b25b00;
+    margin-right: 0.25rem;
   }
   .draft {
     opacity: 0.8;
+  }
+  @media (max-width: 640px) {
+    .tracks {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

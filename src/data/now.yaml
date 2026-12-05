@@ -1,28 +1,39 @@
-# "What I'm working on" on the home page. Keep each entry to one or two sentences.
-# Entries with `draft: true` show a small "draft" marker in `npm run dev` only and
-# are hidden from production builds until you remove the flag.
-- title: Unified omni diffusion models
-  where: Adobe
-  since: "2026" # TODO: exact start month
-  text: >-
-    Pretraining and post-training a single diffusion model that understands and
-    generates across modalities: data and training at scale, then alignment
-    and RL post-training to make it controllable and reliable.
-  draft: false
+# "What I'm working on" on the home page.
+#
+# focus:  the main panel. `tracks` are the parallel strands of the work;
+#         `buildsOn` lists papers.bib keys this work grows out of.
+# also:   smaller entries underneath. `draft: true` shows a "draft" marker in
+#         `npm run dev` only and hides the entry from production builds.
 
-- title: LayerGen
-  where: ""
-  since: "" # TODO: year
+focus:
+  org: Adobe
+  since: "2026" # TODO: exact start month, e.g. "Jan 2026"
+  title: Unified omni diffusion models
   text: >-
-    TODO: one-line description of LayerGen.
-  href: "" # TODO: repo, demo, video or paper link
-  draft: true
+    One diffusion model that understands and generates across modalities, built
+    for visual content creation. I work on both halves of making it real:
+  tracks:
+    - label: Pretraining
+      text: >-
+        Architecture and unified tokenization, then pretraining at scale.
+    - label: Post-training
+      text: >-
+        RL alignment and inference-time steering, so the model is controllable
+        and reliable.
+  buildsOn: [patel2026vibetoken, patel2024eclipse, pathiraja2025eraseflow, patel2024flowchef]
 
-- title: MyPi
-  where: ""
-  since: "2026"
-  text: >-
-    A shared memory and autoresearch layer for coding agents (Pi, Claude Code,
-    Codex), so lessons from one session carry into the next.
-  href: "" # TODO: public link, if any
-  draft: true
+also:
+  - title: LayerGen
+    since: "" # TODO: year
+    text: >-
+      TODO: one-line description of LayerGen.
+    href: "" # TODO: repo, demo, video or paper link
+    draft: true
+
+  - title: MyPi
+    since: "2026"
+    text: >-
+      A shared memory and autoresearch layer for coding agents (Pi, Claude Code,
+      Codex), so lessons from one session carry into the next.
+    href: "" # TODO: public link, if any
+    draft: true

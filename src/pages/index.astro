@@ -3,19 +3,15 @@ import Base from "../layouts/Base.astro";
 import Hero from "../components/Hero.astro";
 import Generate from "../components/Generate.astro";
 import NowSection from "../components/NowSection.astro";
-import ResearchThemes from "../components/ResearchThemes.astro";
-import SelectedWork from "../components/SelectedWork.astro";
 import News from "../components/News.astro";
-import Experience from "../components/Experience.astro";
+import ResearchThemes from "../components/ResearchThemes.astro";
 ---
 
 <Base current="home">
   <Hero />
   <Generate><NowSection /></Generate>
-  <Generate><ResearchThemes /></Generate>
-  <Generate><SelectedWork /></Generate>
   <Generate><News /></Generate>
-  <Generate><Experience /></Generate>
+  <Generate><ResearchThemes /></Generate>
   <p class="wrap colophon mono">
     About this page: every block is sampled as it scrolls into view. Text resolves by masked diffusion and
     images by Gaussian diffusion, both on a cosine schedule.
@@ -32,7 +28,5 @@ import Experience from "../components/Experience.astro";
     margin-top: clamp(3rem, 7vw, 5rem);
     font-size: 0.75rem;
     color: var(--muted);
-    max-width: calc(var(--measure) + 2 * var(--gutter));
-    margin-inline: auto 0;
   }
 </style>

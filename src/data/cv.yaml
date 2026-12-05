@@ -1,42 +1,35 @@
-# Source for the /cv/ page and the home-page experience timeline.
-# `home: true` puts an experience entry on the home page timeline.
+# Source for the /cv/ page.
 
 experience:
   - when: 2026 –          # TODO: exact start month
     role: Research Scientist
     org: Adobe
     text: Unified omni diffusion models; large-scale pretraining and post-training.
-    home: true
   - when: Summer 2025
     role: Research Intern
     org: Adobe
     text: Fast, scalable low-NFE image generative models.
     people: Hareesh Ravi, Ajinkya Kale
-    home: true
   - when: Spring 2025
     role: Research Intern
     org: Sony AI
     text: VibeToken, scaling 1D image tokenization and generation across dynamic resolutions.
     people: Jingtao Li, Weiming Zhuang, Lingjuan Lyu
-    home: true
   - when: Summer 2024
     role: Research Intern
     org: Adobe
     text: 3D-aware, object-centric controls for diffusion models.
     people: Hareesh Ravi, Pranav Aggarwal, Yiru Shen, Ajinkya Kale
-    home: true
   - when: 2022 – 2026     # TODO: confirm end year
     role: Graduate Research Assistant
     org: Arizona State University
     text: Multimodal representation learning and controllable generative models.
     people: Yezhou Yang
-    home: true
   - when: Summer 2022
     role: AI/ML Intern
     org: LatentAI
     text: Semantic segmentation model compression for edge devices.
     people: Jan Ernst
-    home: true
   - when: 2021 – 2022
     role: Research Assistant
     org: Arizona State University
@@ -46,7 +39,6 @@ experience:
     role: Data Science Associate
     org: ZS Associates, AI-CoE
     text: Transformers for rare-disease detection from tabular data.
-    home: true
 
 education:
   - when: 2023 – 2026     # TODO: confirm graduation year

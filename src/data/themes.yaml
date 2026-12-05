@@ -1,83 +1,51 @@
-# Research themes, organized as the lifecycle of a frontier generative model.
-# Shown as the "Research across the model lifecycle" section on the home page
-# and as the filters on /publications/. Tag each paper in papers.bib with the
-# stages it belongs to: `topic = {pretrain}` or `topic = {posttrain, eval}`.
+# Research, as the lifecycle of a frontier generative model. Shown as the
+# "Research across the model lifecycle" pipeline on the home page and as the
+# filters on /publications/. Tag each paper in papers.bib with its stages:
+# `topic = {pretrain}` or `topic = {posttrain, eval}`.
 #
-#   label     stage name, also the filter chip on /publications/
-#   title     the theme's headline
-#   need      why a frontier lab cares (one sentence)
-#   work      what I did about it. `@key` cites a paper from papers.bib (rendered
-#             as its short name + venue, linked); **bold** and [links](url) work too.
-#   keywords  3-4 terms a visitor might be scanning for
-#   earlier   true = a one-line "Earlier" note instead of a card
+#   label    stage name, also the filter chip on /publications/
+#   why      why a frontier lab needs this stage (one short line)
+#   papers   highlights, in order: `key` from papers.bib + a `note` of a few
+#            words on the result. The first paper's figure leads the column.
+#   earlier  true = a one-line "Earlier" note instead of a column
 
 intro: >-
-  Frontier labs are converging on unified models that understand and generate
-  every modality, aligned after pretraining and steered at inference. My work
-  covers each stage of that lifecycle.
+  Frontier models are pretrained, post-trained, steered and evaluated. My
+  research spans all four stages.
 
 themes:
   - key: pretrain
     label: Pretraining
-    title: Scaling unified models
-    need: >-
-      A single model that reads and writes every modality is only as good as
-      the tokenizers, representations and data it is pretrained on.
-    work: >-
-      @patel2026vibetoken scales 1D image tokenizers together with
-      autoregressive models, at any resolution. @patel2024eclipse beats
-      baseline text-to-image priors with 3.3% of the parameters and 2.8% of the
-      data. @patel2024tripletclip fixes compositional blind spots in CLIP with
-      synthetic hard negatives. Now: pretraining unified omni diffusion models
-      at Adobe.
-    keywords: [Tokenizers, Autoregressive, Diffusion priors, Training data]
+    why: Unified models are only as good as their tokenizers, representations and data.
+    papers:
+      - { key: patel2026vibetoken, note: 1D tokenizers that scale to any resolution }
+      - { key: patel2024eclipse, note: "T2I prior with 3.3% of the parameters" }
+      - { key: patel2024tripletclip, note: Compositional CLIP from hard negatives }
 
   - key: posttrain
     label: Post-training
-    title: Alignment and safety
-    need: >-
-      After pretraining, a generator has to follow instructions, refuse what it
-      shouldn’t make, and leave a trace of what it made.
-    work: >-
-      @pathiraja2025eraseflow aligns whole denoising trajectories with
-      GFlowNets to erase concepts, without hand-crafted rewards.
-      @pathiraja2025refedit trains editors to change exactly the object a
-      phrase refers to. @kim2024wouaf fingerprints each user’s copy of a model,
-      tracing generated images back with near-perfect accuracy.
-    keywords: [Alignment, GFlowNets, Instruction tuning, Provenance]
+    why: Models must follow intent, refuse misuse and stay traceable.
+    papers:
+      - { key: pathiraja2025eraseflow, note: Concept erasure as GFlowNet alignment }
+      - { key: pathiraja2025refedit, note: Edits the object a phrase refers to }
+      - { key: kim2024wouaf, note: Fingerprints that attribute every image }
 
   - key: inference
     label: Inference
-    title: Steering at test time
-    need: >-
-      Retraining a frontier-scale model for every product need is too slow and
-      too costly; control and speed have to come at inference.
-    work: >-
-      @patel2024flowchef steers rectified-flow models in the vector field, with
-      no training, inversion or backpropagation. @patel2024lambda personalizes
-      multiple subjects with no fine-tuning, from a prior trained in 74 GPU
-      hours where others need 600 to 12,300. At Adobe: few-step (low-NFE)
-      generation and 3D-aware object controls.
-    keywords: [Guidance, Rectified flow, Personalization, Few-step sampling]
+    why: Control and speed without retraining a frontier-scale model.
+    papers:
+      - { key: patel2024flowchef, note: "Steering with no training, inversion or gradients" }
+      - { key: patel2024lambda, note: "Fine-tuning-free personalization, 74 GPU hours" }
 
   - key: eval
     label: Evaluation
-    title: Measuring what models miss
-    need: >-
-      Progress is gated by evaluations that catch what models still get wrong,
-      not just what they already get right.
-    work: >-
-      @wang2022benchmarking, 1,600+ tasks for measuring how language models
-      generalize from instructions. @patel2023conceptbed,
-      @fallah2025textinvision and @malaviya2025act2i for text-to-image models;
-      @yilmaz2025voila and @yilmaz2026mentalblackboard for multimodal
-      reasoning.
-    keywords: [Benchmarks, Instruction following, Text-to-image, MLLM reasoning]
+    why: Progress depends on evals that catch what models still get wrong.
+    papers:
+      - { key: patel2023conceptbed, note: Concept learning in text-to-image models }
+      - { key: wang2022benchmarking, note: "1,600+ tasks for instruction following" }
+      - { key: yilmaz2025voila, note: Analogical reasoning in multimodal LLMs }
 
   - key: speech
     label: Speech
-    title: Speech conversion
     earlier: true
-    work: >-
-      Voice and whisper-to-normal speech conversion with GANs, and dysarthria
-      severity classification.
+    why: Speech conversion and dysarthria assessment.

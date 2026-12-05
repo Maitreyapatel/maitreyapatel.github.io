@@ -1,14 +1,22 @@
 ---
 /*
- * The research, organized as the lifecycle of a frontier generative model
- * (themes.yaml): a strip naming the stages, then one card per stage saying
- * why a frontier lab needs it and what I did about it.
+ * Research as a pipeline: one column per lifecycle stage (themes.yaml), each
+ * led by a figure, a one-line "why", and a few papers with their result.
  */
+import { Image } from "astro:assets";
 import SectionHead from "./SectionHead.astro";
-import { THEMES, THEMES_INTRO, papersIn, cite } from "../lib/bib";
-import { inline } from "../lib/text";
+import { THEMES, THEMES_INTRO, papers, papersIn } from "../lib/bib";
 
-const stages = THEMES.filter((t) => !t.earlier).map((t) => ({ ...t, count: papersIn(t.key).length }));
+const find = (key: string) => {
+  const p = papers.find((x) => x.key === key);
+  if (!p) throw new Error(`themes.yaml: unknown paper "${key}"`);
+  return p;
+};
+const stages = THEMES.filter((t) => !t.earlier).map((t) => ({
+  ...t,
+  count: papersIn(t.key).length,
+  items: (t.papers ?? []).map((i) => ({ paper: find(i.key), note: i.note })),
+}));
 const earlier = THEMES.filter((t) => t.earlier).map((t) => {
   const years = papersIn(t.key).map((p) => p.year);
   return { ...t, count: years.length, span: `${Math.min(...years)}–${Math.max(...years)}` };
@@ -17,108 +25,114 @@ const filterHref = (key: string) => `/publications/?theme=${key}`;
 ---
 
 <section class="section wrap" aria-labelledby="research">
-  <SectionHead index="02" title="Research across the model lifecycle" id="research" />
-  <p class="intro" set:html={inline(THEMES_INTRO)} />
+  <SectionHead index="03" title="Research across the model lifecycle" id="research">
+    <a slot="aside" class="all mono" href="/publications/">All {papers.length} papers →</a>
+  </SectionHead>
+  <p class="intro">{THEMES_INTRO}</p>
 
-  <ol class="lifecycle" aria-label="Lifecycle stages">
+  <ol class="pipeline">
     {
-      stages.map((t, i) => (
-        <li>
-          <a href={`#stage-${t.key}`}>
-            <span class="step" aria-hidden="true">{i + 1}</span>
-            {t.label}
-          </a>
-        </li>
-      ))
-    }
-  </ol>
-
-  <div class="stages">
-    {
-      stages.map((t, i) => (
-        <article class="stage" id={`stage-${t.key}`} aria-labelledby={`stage-${t.key}-title`}>
-          <p class="tag mono">
-            <span class="step" aria-hidden="true">{i + 1}</span>
-            {t.label}
-          </p>
-          <h3 id={`stage-${t.key}-title`}>{t.title}</h3>
-          {t.need && (
-            <p class="need">
-              <span class="k mono">Why it matters</span> {t.need}
-            </p>
-          )}
-          <p class="work">
-            <span class="k mono">My work</span> <Fragment set:html={cite(t.work)} />
-          </p>
-          {t.keywords && (
-            <ul class="keywords" aria-label="Keywords">
-              {t.keywords.map((k) => (
-                <li>{k}</li>
+      stages.map((t, i) => {
+        const lead = t.items[0]?.paper;
+        return (
+          <li class="stage" id={`stage-${t.key}`}>
+            <h3 class="head" id={`stage-${t.key}-title`}>
+              <span class="step" aria-hidden="true">{i + 1}</span>
+              <span class="mono">{t.label}</span>
+            </h3>
+            {lead?.preview && (
+              <a class="fig" href={`/publications/#${lead.key}`} tabindex="-1" aria-hidden="true">
+                <Image src={lead.preview} alt="" width={480} quality={78} loading="lazy" />
+              </a>
+            )}
+            <p class="why">{t.why}</p>
+            <ul class="papers">
+              {t.items.map(({ paper: p, note }) => (
+                <li>
+                  <a href={`/publications/#${p.key}`}>{p.short}</a>{" "}
+                  <span class="venue mono">
+                    {p.label}
+                    {p.badge && <span class="hl"> · {p.badge}</span>}
+                  </span>
+                  <span class="note">{note}</span>
+                </li>
               ))}
             </ul>
-          )}
-          <a class="more mono" href={filterHref(t.key)}>
-            All {t.count} {t.label.toLowerCase()} papers →
-          </a>
-        </article>
-      ))
+            <a class="more mono" href={filterHref(t.key)}>
+              All {t.count} →
+            </a>
+          </li>
+        );
+      })
     }
-  </div>
+  </ol>
   {
     earlier.map((t) => (
-      <p class="earlier">
-        <span class="mono muted">Earlier</span>
-        <span>
-          <strong>{t.title}.</strong> <Fragment set:html={inline(t.work)} />{" "}
-          <a href={filterHref(t.key)}>
-            {t.count} papers, {t.span} →
-          </a>
-        </span>
+      <p class="earlier mono">
+        Earlier: {t.why}{" "}
+        <a href={filterHref(t.key)}>
+          {t.count} papers, {t.span} →
+        </a>
       </p>
     ))
   }
 </section>
 
 <style>
+  .all {
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .all:hover {
+    text-decoration: underline;
+  }
   .intro {
     max-width: var(--measure);
     font-family: var(--serif);
     font-size: 1.25rem;
     line-height: 1.45;
-    color: var(--ink);
   }
 
-  /* 1 Pretraining → 2 Post-training → 3 Inference → 4 Evaluation */
-  .lifecycle {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 0;
-    margin: 1.5rem 0 2rem;
+  /* Four stages, left to right, joined by the rule that runs through the step markers. */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem clamp(1.25rem, 2.5vw, 2rem);
+    margin: 1.75rem 0 0;
     padding: 0;
     list-style: none;
-    font-family: var(--mono);
-    font-size: 0.8125rem;
   }
-  .lifecycle li {
+  .stage {
+    position: relative;
     display: flex;
-    align-items: center;
+    flex-direction: column;
   }
-  .lifecycle li + li::before {
+  .stage:not(:last-child)::after {
     content: "";
-    width: clamp(1rem, 4vw, 3rem);
+    position: absolute;
+    top: 0.675rem;
+    left: 2rem;
+    right: calc(-1 * clamp(1.25rem, 2.5vw, 2rem));
     height: 1px;
-    margin: 0 0.6rem;
     background: var(--rule-strong);
   }
-  .lifecycle a {
-    display: inline-flex;
+  .head {
+    position: relative;
+    z-index: 1;
+    display: flex;
     align-items: center;
-    gap: 0.5rem;
-    color: var(--ink-2);
-    text-decoration: none;
+    gap: 0.55rem;
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
   }
-  .lifecycle a:hover {
-    color: var(--accent);
+  .head .mono {
+    padding-right: 0.5rem;
+    background: var(--paper);
   }
   .step {
     display: inline-grid;
@@ -128,90 +142,65 @@ const filterHref = (key: string) => `/publications/?theme=${key}`;
     height: 1.35rem;
     border: 1px solid var(--accent);
     border-radius: 50%;
+    background: var(--paper);
     color: var(--accent);
     font-family: var(--mono);
     font-size: 0.6875rem;
     letter-spacing: 0;
   }
-
-  .stages {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 clamp(2rem, 5vw, 4rem);
-  }
-  .stage {
-    display: flex;
-    flex-direction: column;
-    padding-block: 1.5rem 2rem;
-    border-top: 1px solid var(--rule);
-  }
-  .tag {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  h3 {
-    margin-top: 0.65rem;
-    font-size: 1.5rem;
-    line-height: 1.2;
-  }
-  .need,
-  .work {
-    margin-top: 0.7rem;
-    font-size: 0.96875rem;
-  }
-  .need {
-    color: var(--ink);
-  }
-  .work {
-    color: var(--ink-2);
-  }
-  .k {
+  .fig {
     display: block;
-    margin-bottom: 0.15rem;
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted);
+    margin-top: 1rem;
+    aspect-ratio: 16 / 10;
+    background: var(--figure-bg);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.35rem;
+    overflow: hidden;
   }
-  .work :global(.cite) {
-    font-weight: 500;
+  .fig :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: var(--figure-dim);
+  }
+  .why {
+    margin-top: 0.9rem;
+    font-family: var(--serif);
+    font-size: 1.0625rem;
+    line-height: 1.35;
     color: var(--ink);
   }
-  .work :global(.cite-venue) {
-    font-family: var(--mono);
-    font-size: 0.75rem;
+  .papers {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0.9rem 0 0;
+    padding: 0.9rem 0 0;
+    border-top: 1px solid var(--rule);
+    list-style: none;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .papers a {
+    font-weight: 600;
+  }
+  .venue {
+    font-size: 0.6875rem;
     color: var(--muted);
     white-space: nowrap;
   }
-  .work :global(.cite-badge) {
+  .hl {
     color: var(--accent);
   }
-  .keywords {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    margin: 1rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .keywords li {
-    font-family: var(--mono);
-    font-size: 0.71875rem;
+  .note {
+    display: block;
     color: var(--ink-2);
-    background: var(--paper-2);
-    border: 1px solid var(--rule);
-    border-radius: 2px;
-    padding: 0.1rem 0.45rem;
   }
   .more {
     margin-top: auto;
-    padding-top: 1.1rem;
+    padding-top: 1rem;
     align-self: flex-start;
+    font-size: 0.75rem;
     color: var(--ink-2);
     text-decoration: none;
   }
@@ -219,40 +208,38 @@ const filterHref = (key: string) => `/publications/?theme=${key}`;
     text-decoration: underline;
   }
   .earlier {
-    display: grid;
-    grid-template-columns: var(--ledger) minmax(0, 1fr);
-    gap: 0 1.5rem;
-    padding-top: 1rem;
+    margin-top: 2rem;
+    padding-top: 0.9rem;
     border-top: 1px solid var(--rule);
-    font-size: 0.9375rem;
-    color: var(--ink-2);
-  }
-  .earlier .mono {
-    padding-top: 0.15rem;
-  }
-  .earlier strong {
-    color: var(--ink);
-    font-weight: 500;
+    font-size: 0.75rem;
+    color: var(--muted);
   }
   .earlier a {
+    color: var(--ink-2);
     white-space: nowrap;
   }
-  @media (max-width: 760px) {
-    .stages {
-      grid-template-columns: 1fr;
+
+  @media (max-width: 960px) {
+    .pipeline {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .stage:nth-child(2n)::after {
+      display: none;
     }
   }
-  @media (max-width: 640px) {
-    .earlier {
+  @media (max-width: 560px) {
+    .pipeline {
       grid-template-columns: 1fr;
-      gap: 0.15rem;
     }
-    .lifecycle {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.6rem 1rem;
+    .stage::after {
+      display: none;
     }
-    .lifecycle li + li::before {
+    .fig {
+      max-width: 22rem;
+    }
+  }
+  @media (max-width: 520px) {
+    .all {
       display: none;
     }
   }

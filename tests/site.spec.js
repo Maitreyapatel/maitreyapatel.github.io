@@ -111,13 +111,13 @@ test.describe("denoising portrait", () => {
   test("home blocks are generated as they scroll into view", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("[data-denoise]")).toHaveClass(/is-done/, { timeout: 5000 });
-    const exp = page.locator("[data-gen]", { has: page.locator("#experience") });
+    const exp = page.locator("[data-gen]", { has: page.locator("#research") });
     // Below the fold: masked, and paper images are still noise.
     expect(await exp.locator(".tok.m").count()).toBeGreaterThan(20);
     expect(await page.locator(".gen-noise").count()).toBeGreaterThan(0);
     const before = await exp.evaluate((el) => el.textContent.replace(/\s+/g, " ").trim());
-    await page.locator("#experience").scrollIntoViewIfNeeded();
-    await expect(page.locator("#experience .tok.m")).toHaveCount(0, { timeout: 3000 });
+    await page.locator("#research").scrollIntoViewIfNeeded();
+    await expect(page.locator("#research .tok.m")).toHaveCount(0, { timeout: 3000 });
     // Generating never changes the words themselves.
     expect(await exp.evaluate((el) => el.textContent.replace(/\s+/g, " ").trim())).toBe(before);
     await settle(page);
@@ -136,7 +136,7 @@ test.describe("denoising portrait", () => {
     await expect(page.locator("[data-textdiffuse]")).not.toHaveClass(/td-live/);
     await expect(page.locator(".tok.m")).toHaveCount(0);
     await expect(page.locator(".gen-noise")).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Experience" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Research across the model lifecycle" })).toBeVisible();
     await context.close();
   });
 });
@@ -159,20 +159,19 @@ test.describe("publications", () => {
     await expect(page.locator(".pub:visible")).toHaveCount(all);
   });
 
-  test("home theme cards deep-link to a filtered list", async ({ page }) => {
+  test("home lifecycle stages deep-link to a filtered list", async ({ page }) => {
     await page.goto("/");
     await settle(page);
-    const card = page.locator("article", { has: page.getByRole("heading", { name: "Steering at test time" }) });
-    await card.getByRole("link", { name: /^All \d+ inference papers/ }).click();
+    await page.locator("#stage-inference").getByRole("link", { name: /^All \d+/ }).click();
     await expect(page).toHaveURL(/\/publications\/\?theme=inference$/);
     await expect(page.getByRole("button", { name: /^Inference/ })).toHaveAttribute("aria-pressed", "true");
     const visible = page.locator(".pub:visible");
     const n = Number(await page.getByRole("button", { name: /^Inference/ }).locator(".n").textContent());
     await expect(visible).toHaveCount(n);
     for (const topics of await visible.evaluateAll((els) => els.map((e) => e.dataset.topics))) expect(topics.split(" ")).toContain("inference");
-    // Every paper cited on the home cards points at an entry that exists.
+    // Every paper on the home page points at an entry that exists.
     await page.goto("/");
-    const hrefs = await page.locator(".stages a[href^='/publications/#']").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    const hrefs = await page.locator("main a[href^='/publications/#']").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
     expect(hrefs.length).toBeGreaterThan(10);
     for (const href of hrefs) expect(bibKeys).toContain(href.split("#")[1]);
   });

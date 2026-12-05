@@ -31,6 +31,17 @@ projects:
           post-training of the omni model.
     media: {} # TODO: image or clip
 
+  - title: Fast-DiffusionGemma
+    org: "" # TODO: Adobe, academic or independent?
+    since: "2026"
+    current: true
+    text: >-
+      Diffusion language models: an improved DiffusionGemma that generates text
+      in just 4 denoising steps. First paper coming soon.
+    href: "" # TODO: the project page URL once it is live
+    media: {} # TODO: a short clip of the 4-step demo from the project page
+    draft: true # remove at release
+
   - title: LayerGen
     org: Adobe
     since: "" # TODO: year

@@ -50,6 +50,16 @@ npm run build      # static output in dist/
 npm test           # Playwright + axe checks against the build (run `npm run build` first)
 ```
 
+## Review with comments
+
+`npm run dev` adds a small comment bar to the bottom-right of every page (dev server only, never in a build):
+
+1. Click **Comment**, then click anything on the page and type a note. A numbered pin marks the spot (Esc cancels).
+2. Leave as many as you like; they stay drafts (grey) until you click **Send N to Claude** (blue).
+3. Claude reads them with `node scripts/review/cli.mjs list`, makes the changes, and marks each one done with `node scripts/review/cli.mjs resolve <n> "what changed"`. Pins turn green and show the note; **Reopen** sends one back.
+
+Comments are stored in `review/comments.json` (git-ignored). **Comments (N)** lists every comment across pages. Code: `scripts/review/`.
+
 ## Design notes
 
 - Type: Source Serif 4 (headings), Inter (text), IBM Plex Mono (dates, venues, notation), all self-hosted.

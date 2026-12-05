@@ -1,33 +1,55 @@
 ---
 /*
- * A map of the research: one card per theme in themes.yaml, each listing its
- * papers (highlights first) and linking to /publications/ filtered to it.
+ * The research, organized as the lifecycle of a frontier generative model
+ * (themes.yaml): a strip naming the stages, then one card per stage saying
+ * why a frontier lab needs it and what I did about it.
  */
 import SectionHead from "./SectionHead.astro";
-import { THEMES, papersIn } from "../lib/bib";
+import { THEMES, THEMES_INTRO, papersIn, cite } from "../lib/bib";
+import { inline } from "../lib/text";
 
-const SHOWN = 4;
-const cards = THEMES.filter((t) => !t.earlier).map((t) => ({ ...t, papers: papersIn(t.key) }));
+const stages = THEMES.filter((t) => !t.earlier).map((t) => ({ ...t, count: papersIn(t.key).length }));
 const earlier = THEMES.filter((t) => t.earlier).map((t) => {
-  const ps = papersIn(t.key);
-  const years = ps.map((p) => p.year);
-  return { ...t, count: ps.length, span: `${Math.min(...years)}–${Math.max(...years)}` };
+  const years = papersIn(t.key).map((p) => p.year);
+  return { ...t, count: years.length, span: `${Math.min(...years)}–${Math.max(...years)}` };
 });
 const filterHref = (key: string) => `/publications/?theme=${key}`;
 ---
 
 <section class="section wrap" aria-labelledby="research">
-  <SectionHead index="02" title="Research themes" id="research" />
-  <div class="themes">
+  <SectionHead index="02" title="Research across the model lifecycle" id="research" />
+  <p class="intro" set:html={inline(THEMES_INTRO)} />
+
+  <ol class="lifecycle" aria-label="Lifecycle stages">
     {
-      cards.map((t, i) => (
-        <article class="theme" aria-labelledby={`theme-${t.key}`}>
+      stages.map((t, i) => (
+        <li>
+          <a href={`#stage-${t.key}`}>
+            <span class="step" aria-hidden="true">{i + 1}</span>
+            {t.label}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="stages">
+    {
+      stages.map((t, i) => (
+        <article class="stage" id={`stage-${t.key}`} aria-labelledby={`stage-${t.key}-title`}>
           <p class="tag mono">
-            <span class="idx" aria-hidden="true">{String.fromCharCode(65 + i)}</span>
+            <span class="step" aria-hidden="true">{i + 1}</span>
             {t.label}
           </p>
-          <h3 id={`theme-${t.key}`}>{t.title}</h3>
-          <p class="blurb">{t.blurb}</p>
+          <h3 id={`stage-${t.key}-title`}>{t.title}</h3>
+          {t.need && (
+            <p class="need">
+              <span class="k mono">Why it matters</span> {t.need}
+            </p>
+          )}
+          <p class="work">
+            <span class="k mono">My work</span> <Fragment set:html={cite(t.work)} />
+          </p>
           {t.keywords && (
             <ul class="keywords" aria-label="Keywords">
               {t.keywords.map((k) => (
@@ -35,17 +57,8 @@ const filterHref = (key: string) => `/publications/?theme=${key}`;
               ))}
             </ul>
           )}
-          <ul class="papers">
-            {t.papers.slice(0, SHOWN).map((p) => (
-              <li>
-                <a href={`/publications/#${p.key}`}>{p.short}</a>
-                <span class="venue mono">{p.label}</span>
-                {p.badge && <span class="badge">{p.badge}</span>}
-              </li>
-            ))}
-          </ul>
           <a class="more mono" href={filterHref(t.key)}>
-            All {t.papers.length} papers →
+            All {t.count} {t.label.toLowerCase()} papers →
           </a>
         </article>
       ))
@@ -56,7 +69,10 @@ const filterHref = (key: string) => `/publications/?theme=${key}`;
       <p class="earlier">
         <span class="mono muted">Earlier</span>
         <span>
-          <strong>{t.title}.</strong> {t.blurb} <a href={filterHref(t.key)}>{t.count} papers, {t.span} →</a>
+          <strong>{t.title}.</strong> <Fragment set:html={inline(t.work)} />{" "}
+          <a href={filterHref(t.key)}>
+            {t.count} papers, {t.span} →
+          </a>
         </span>
       </p>
     ))
@@ -64,21 +80,70 @@ const filterHref = (key: string) => `/publications/?theme=${key}`;
 </section>
 
 <style>
-  .themes {
+  .intro {
+    max-width: var(--measure);
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  /* 1 Pretraining → 2 Post-training → 3 Inference → 4 Evaluation */
+  .lifecycle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0;
+    margin: 1.5rem 0 2rem;
+    padding: 0;
+    list-style: none;
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+  }
+  .lifecycle li {
+    display: flex;
+    align-items: center;
+  }
+  .lifecycle li + li::before {
+    content: "";
+    width: clamp(1rem, 4vw, 3rem);
+    height: 1px;
+    margin: 0 0.6rem;
+    background: var(--rule-strong);
+  }
+  .lifecycle a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .lifecycle a:hover {
+    color: var(--accent);
+  }
+  .step {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0;
+  }
+
+  .stages {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 clamp(2rem, 5vw, 4rem);
   }
-  .theme {
+  .stage {
     display: flex;
     flex-direction: column;
     padding-block: 1.5rem 2rem;
     border-top: 1px solid var(--rule);
-  }
-  /* The section rule already sits above the first row. */
-  .theme:nth-child(-n + 2) {
-    border-top: 0;
-    padding-top: 0.5rem;
   }
   .tag {
     display: flex;
@@ -89,32 +154,48 @@ const filterHref = (key: string) => `/publications/?theme=${key}`;
     text-transform: uppercase;
     color: var(--muted);
   }
-  .idx {
-    display: inline-grid;
-    place-items: center;
-    width: 1.35rem;
-    height: 1.35rem;
-    border: 1px solid var(--accent);
-    border-radius: 50%;
-    color: var(--accent);
-    font-size: 0.6875rem;
-    letter-spacing: 0;
-  }
   h3 {
     margin-top: 0.65rem;
     font-size: 1.5rem;
     line-height: 1.2;
   }
-  .blurb {
-    margin-top: 0.6rem;
-    color: var(--ink-2);
+  .need,
+  .work {
+    margin-top: 0.7rem;
     font-size: 0.96875rem;
+  }
+  .need {
+    color: var(--ink);
+  }
+  .work {
+    color: var(--ink-2);
+  }
+  .k {
+    display: block;
+    margin-bottom: 0.15rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .work :global(.cite) {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .work :global(.cite-venue) {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .work :global(.cite-badge) {
+    color: var(--accent);
   }
   .keywords {
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
-    margin: 0.9rem 0 0;
+    margin: 1rem 0 0;
     padding: 0;
     list-style: none;
   }
@@ -127,34 +208,9 @@ const filterHref = (key: string) => `/publications/?theme=${key}`;
     border-radius: 2px;
     padding: 0.1rem 0.45rem;
   }
-  .papers {
-    margin: 1.1rem 0 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 0.3rem;
-    font-size: 0.9375rem;
-  }
-  .papers li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 0.55rem;
-  }
-  .papers a {
-    font-weight: 500;
-    text-decoration-color: var(--rule-strong);
-  }
-  .venue {
-    color: var(--muted);
-    font-size: 0.75rem;
-  }
-  .papers .badge {
-    margin-left: 0;
-  }
   .more {
     margin-top: auto;
-    padding-top: 1rem;
+    padding-top: 1.1rem;
     align-self: flex-start;
     color: var(--ink-2);
     text-decoration: none;
@@ -182,18 +238,22 @@ const filterHref = (key: string) => `/publications/?theme=${key}`;
     white-space: nowrap;
   }
   @media (max-width: 760px) {
-    .themes {
+    .stages {
       grid-template-columns: 1fr;
-    }
-    .theme:nth-child(2) {
-      border-top: 1px solid var(--rule);
-      padding-top: 1.5rem;
     }
   }
   @media (max-width: 640px) {
     .earlier {
       grid-template-columns: 1fr;
       gap: 0.15rem;
+    }
+    .lifecycle {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem 1rem;
+    }
+    .lifecycle li + li::before {
+      display: none;
     }
   }
 </style>

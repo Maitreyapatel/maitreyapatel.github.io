@@ -1,55 +1,83 @@
-# Research themes. Shown as cards on the home page ("Research themes") and as
-# the filters on /publications/. Tag each paper in papers.bib with the themes it
-# belongs to: `topic = {control}` or, for several, `topic = {control, eval}`.
+# Research themes, organized as the lifecycle of a frontier generative model.
+# Shown as the "Research across the model lifecycle" section on the home page
+# and as the filters on /publications/. Tag each paper in papers.bib with the
+# stages it belongs to: `topic = {pretrain}` or `topic = {posttrain, eval}`.
 #
-#   label     short tag, also the filter chip on /publications/
-#   title     the theme's headline on the home page
-#   blurb     one or two sentences, in plain language
-#   keywords  3-4 methods or areas a visitor might be looking for
-#   earlier   true = shown as a one-line "Earlier" note instead of a card
+#   label     stage name, also the filter chip on /publications/
+#   title     the theme's headline
+#   need      why a frontier lab cares (one sentence)
+#   work      what I did about it. `@key` cites a paper from papers.bib (rendered
+#             as its short name + venue, linked); **bold** and [links](url) work too.
+#   keywords  3-4 terms a visitor might be scanning for
+#   earlier   true = a one-line "Earlier" note instead of a card
 
-- key: control
-  label: Control
-  title: Steering generation
-  blurb: >-
-    Making diffusion and flow models do what was asked, and nothing they
-    shouldn’t: training-free guidance in the vector field, editing the object a
-    phrase refers to, multi-concept personalization, concept erasure and
-    attribution.
-  keywords: [Rectified flow, Guidance, Editing, GFlowNets]
+intro: >-
+  Frontier labs are converging on unified models that understand and generate
+  every modality, aligned after pretraining and steered at inference. My work
+  covers each stage of that lifecycle.
 
-- key: efficiency
-  label: Efficiency
-  title: Lean, scalable generators
-  blurb: >-
-    Getting more from less compute and data: a text-to-image prior with 3.3% of
-    the parameters, 1D tokenizers that scale with autoregressive models to any
-    resolution, and which captions models should learn from. The groundwork for
-    my current work on unified omni models.
-  keywords: [T2I priors, 1D tokenizers, Autoregressive, Training data]
+themes:
+  - key: pretrain
+    label: Pretraining
+    title: Scaling unified models
+    need: >-
+      A single model that reads and writes every modality is only as good as
+      the tokenizers, representations and data it is pretrained on.
+    work: >-
+      @patel2026vibetoken scales 1D image tokenizers together with
+      autoregressive models, at any resolution. @patel2024eclipse beats
+      baseline text-to-image priors with 3.3% of the parameters and 2.8% of the
+      data. @patel2024tripletclip fixes compositional blind spots in CLIP with
+      synthetic hard negatives. Now: pretraining unified omni diffusion models
+      at Adobe.
+    keywords: [Tokenizers, Autoregressive, Diffusion priors, Training data]
 
-- key: understanding
-  label: Understanding
-  title: Compositional multimodal reasoning
-  blurb: >-
-    Teaching vision-language models to reason about composition, physical
-    properties and analogies, with synthetic hard negatives and counterfactual
-    video question answering.
-  keywords: [CLIP, Hard negatives, Video QA, MLLMs]
+  - key: posttrain
+    label: Post-training
+    title: Alignment and safety
+    need: >-
+      After pretraining, a generator has to follow instructions, refuse what it
+      shouldn’t make, and leave a trace of what it made.
+    work: >-
+      @pathiraja2025eraseflow aligns whole denoising trajectories with
+      GFlowNets to erase concepts, without hand-crafted rewards.
+      @pathiraja2025refedit trains editors to change exactly the object a
+      phrase refers to. @kim2024wouaf fingerprints each user’s copy of a model,
+      tracing generated images back with near-perfect accuracy.
+    keywords: [Alignment, GFlowNets, Instruction tuning, Provenance]
 
-- key: eval
-  label: Evaluation
-  title: Measuring what models miss
-  blurb: >-
-    Benchmarks that show where generative and multimodal models still fail:
-    learning new concepts, depicting actions, rendering text, spatial
-    visualization, and following unseen instructions.
-  keywords: [Benchmarks, Text-to-image, MLLMs, Instruction following]
+  - key: inference
+    label: Inference
+    title: Steering at test time
+    need: >-
+      Retraining a frontier-scale model for every product need is too slow and
+      too costly; control and speed have to come at inference.
+    work: >-
+      @patel2024flowchef steers rectified-flow models in the vector field, with
+      no training, inversion or backpropagation. @patel2024lambda personalizes
+      multiple subjects with no fine-tuning, from a prior trained in 74 GPU
+      hours where others need 600 to 12,300. At Adobe: few-step (low-NFE)
+      generation and 3D-aware object controls.
+    keywords: [Guidance, Rectified flow, Personalization, Few-step sampling]
 
-- key: speech
-  label: Speech
-  title: Speech conversion
-  earlier: true
-  blurb: >-
-    Voice and whisper-to-normal speech conversion with GANs, and dysarthria
-    severity classification.
+  - key: eval
+    label: Evaluation
+    title: Measuring what models miss
+    need: >-
+      Progress is gated by evaluations that catch what models still get wrong,
+      not just what they already get right.
+    work: >-
+      @wang2022benchmarking, 1,600+ tasks for measuring how language models
+      generalize from instructions. @patel2023conceptbed,
+      @fallah2025textinvision and @malaviya2025act2i for text-to-image models;
+      @yilmaz2025voila and @yilmaz2026mentalblackboard for multimodal
+      reasoning.
+    keywords: [Benchmarks, Instruction following, Text-to-image, MLLM reasoning]
+
+  - key: speech
+    label: Speech
+    title: Speech conversion
+    earlier: true
+    work: >-
+      Voice and whisper-to-normal speech conversion with GANs, and dysarthria
+      severity classification.

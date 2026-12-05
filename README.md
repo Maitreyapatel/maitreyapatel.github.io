@@ -13,7 +13,7 @@ All content lives in `src/data/`. You should rarely need to touch a component.
 | News | `src/data/news.yaml` (newest first) |
 | Experience, education, honors, talks, service | `src/data/cv.yaml` |
 | Publications | `src/data/papers.bib` |
-| Research themes (home cards, publication filters) | `src/data/themes.yaml` |
+| Research by lifecycle stage (home cards, publication filters) | `src/data/themes.yaml` |
 
 ### Add a paper
 
@@ -22,7 +22,7 @@ Append a BibTeX entry to `src/data/papers.bib`. Besides the usual fields (`title
 ```bibtex
   pdf      = {https://arxiv.org/abs/…},   % links: pdf, code, website, demo, data
   preview  = {mypaper.png},               % file in src/assets/papers/
-  topic    = {control, eval},             % one or more theme keys from themes.yaml
+  topic    = {posttrain, eval},           % one or more stage keys from themes.yaml
   short    = {FlowChef},                  % name in theme lists (default: title before ":")
   featured = {3},                         % show on the home page, in this order
   summary  = {One plain-language line on why it matters.},
@@ -54,10 +54,11 @@ npm test           # Playwright + axe checks against the build (run `npm run bui
 
 - Type: Source Serif 4 (headings), Inter (text), IBM Plex Mono (dates, venues, notation), all self-hosted.
 - One accent color. Colors are tokens in `src/styles/global.css`, with a dark theme that follows the OS setting.
-- The diffusion theme lives in three places only:
-  - `DenoiseFigure.astro`: the portrait is revealed once by running the forward process `x_t = √ᾱ_t·x₀ + √(1−ᾱ_t)·ε` (cosine schedule) in reverse. With reduced motion turned on, it is simply the photo.
-  - `Hero.astro`: at the same time, the intro paragraphs run masked (discrete) diffusion, the language counterpart. Each word or sub-word token starts masked and is revealed once ᾱ_t passes its random threshold, on the portrait's clock (`diffusion:t` events): one `t`, two modalities. Tokens are split at build time (`tokenize()` in `src/lib/text.ts`), so the text is always in the HTML and nothing reflows.
-  - `SectionHead.astro`: each section rule starts as scattered samples and settles into a line.
+- The diffusion theme: the home page is *generated* rather than shown. The math is in `src/lib/diffusion.ts` (cosine schedule; Gaussian diffusion for images, masked diffusion for text):
+  - `DenoiseFigure.astro` + `Hero.astro`: on load, the portrait runs `x_t = √ᾱ_t·x₀ + √(1−ᾱ_t)·ε` in reverse while the intro text unmasks on the same clock (`diffusion:t` events): one `t`, two modalities.
+  - `Generate.astro` + `src/scripts/generate.ts`: every other home section is tokenized at build time, and each block (paragraph, list item, heading) is sampled once as it scrolls into view. Text unmasks, paper images denoise from noise, and section rules settle.
+  - `SectionHead.astro`: the rule under each heading starts as scattered samples and settles into a line.
+  - Words are always in the HTML; masks are drawn as backgrounds, so text, accessibility and layout are unaffected. With reduced motion or no JavaScript, the page is simply static.
 - Old al-folio URLs (`/services/`, `/news/`, `/projects/`, …) redirect via `astro.config.mjs`.
 
 `drafts/` holds unpublished writing and is not part of the build.

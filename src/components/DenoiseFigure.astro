@@ -42,15 +42,9 @@ const height = Math.round((width * src.height) / src.width);
 </figure>
 
 <script>
-  import { randomSource } from "../lib/text";
+  import { alphaBar, easeInOut, GaussianCanvas } from "../lib/diffusion";
 
   const DURATION = 1700;
-  const S = 0.008; // cosine-schedule offset (Nichol & Dhariwal, 2021)
-  const alphaBar = (t: number) => {
-    const f = (x: number) => Math.cos(((x + S) / (1 + S)) * (Math.PI / 2)) ** 2;
-    return f(t) / f(0);
-  };
-  const easeInOut = (x: number) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
   const emit = (t: number) =>
     window.dispatchEvent(new CustomEvent("diffusion:t", { detail: { t, alphaBar: alphaBar(t) } }));
 
@@ -59,57 +53,28 @@ const height = Math.round((width * src.height) / src.width);
     const canvas = fig.querySelector<HTMLCanvasElement>("[data-canvas]")!;
     const readout = fig.querySelector<HTMLElement>("[data-t]")!;
     const replay = fig.querySelector<HTMLButtonElement>("[data-replay]")!;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
     const staticFallback = () => {
       fig.classList.add("is-static");
       emit(0);
     };
-    if (!ctx || !document.documentElement.classList.contains("motion-ok")) {
-      staticFallback();
-      return;
-    }
+    if (!document.documentElement.classList.contains("motion-ok")) return staticFallback();
 
-    let w = 0, h = 0, x0: Float32Array, eps: Float32Array, frame: ImageData, raf = 0;
-
-    function prepare() {
-      const box = img.getBoundingClientRect();
-      const scale = Math.min(window.devicePixelRatio || 1, 2);
-      w = Math.min(Math.round(box.width * scale), 520);
-      h = Math.round((w * box.height) / box.width);
-      canvas.width = w;
-      canvas.height = h;
-      ctx!.drawImage(img, 0, 0, w, h);
-      const px = ctx!.getImageData(0, 0, w, h).data;
-      x0 = new Float32Array(w * h * 3);
-      eps = new Float32Array(w * h); // one ε per pixel: monochrome grain rather than RGB confetti
-      const rand = randomSource(20261204);
-      for (let i = 0, j = 0, k = 0; i < px.length; i += 4, j += 3, k++) {
-        for (let c = 0; c < 3; c++) x0[j + c] = px[i + c] / 127.5 - 1;
-        const u = Math.max(rand(), 1e-7); // Box–Muller
-        eps[k] = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
-      }
-      frame = ctx!.createImageData(w, h);
-    }
+    let gc: GaussianCanvas | undefined;
+    let raf = 0;
 
     function draw(t: number) {
-      const a = Math.sqrt(alphaBar(t));
-      const b = Math.sqrt(1 - alphaBar(t));
-      const out = frame.data;
-      for (let i = 0, j = 0, k = 0; i < out.length; i += 4, j += 3, k++) {
-        const n = b * eps[k] + 1;
-        out[i] = (a * x0[j] + n) * 127.5;
-        out[i + 1] = (a * x0[j + 1] + n) * 127.5;
-        out[i + 2] = (a * x0[j + 2] + n) * 127.5;
-        out[i + 3] = 255;
-      }
-      ctx!.putImageData(frame, 0, 0);
+      gc!.draw(t);
       readout.textContent = t.toFixed(2);
       emit(t);
     }
 
     function play() {
       cancelAnimationFrame(raf);
-      if (!x0) prepare();
+      if (!gc) {
+        const box = img.getBoundingClientRect();
+        gc = new GaussianCanvas(canvas, box.width, box.height, 20261204);
+        gc.capture((ctx, w, h) => ctx.drawImage(img, 0, 0, w, h));
+      }
       fig.classList.remove("is-done");
       fig.classList.add("is-playing");
       const start = performance.now();

@@ -54,7 +54,6 @@ import { inline, tokenize } from "../lib/text";
     let heard = false;
     const set = (alphaBar: number) => {
       toks.forEach((el, i) => el.classList.toggle("m", u[i] > alphaBar));
-      root.classList.toggle("td-active", alphaBar < 1);
     };
     set(0);
     root.classList.add("td-live");
@@ -99,40 +98,6 @@ import { inline, tokenize } from "../lib/text";
     color: var(--ink);
   }
 
-  /* Text diffusion. Masked tokens keep their exact width (the text is still
-     there, just transparent), so nothing reflows as they resolve. */
-  :global(.motion-ok) .pitch:not(.td-live) {
-    visibility: hidden; /* until the script masks the tokens; never stuck: */
-    animation: td-fallback 0s linear 3s forwards;
-  }
-  @keyframes td-fallback {
-    to {
-      visibility: visible;
-    }
-  }
-  .pitch :global(.tok) {
-    position: relative;
-    transition: color 0.22s ease;
-  }
-  .pitch :global(.tok)::after {
-    content: "";
-    position: absolute;
-    inset: 0.34em 1.5px 0.2em;
-    border-radius: 2px;
-    background: var(--mask);
-    opacity: 0;
-    transition: opacity 0.22s ease;
-    pointer-events: none;
-  }
-  .pitch :global(.tok.m) {
-    color: transparent;
-  }
-  .pitch :global(.tok.m)::after {
-    opacity: 1;
-  }
-  .pitch.td-active :global(a) {
-    text-decoration-color: transparent;
-  }
   .contact {
     margin-top: 1.75rem;
   }

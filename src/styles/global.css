@@ -240,6 +240,52 @@ button {
   }
 }
 
+/* ---------------------------------------------------------------
+   Diffusion: masked tokens (hero text, and blocks generated on scroll)
+   A masked token keeps its exact width (the text is still there, just
+   transparent), so nothing reflows as it resolves.
+   --------------------------------------------------------------- */
+.motion-ok [data-textdiffuse]:not(.td-live),
+.motion-ok [data-gen]:not(.gen-live) {
+  visibility: hidden; /* until the script has masked the tokens; never stuck: */
+  animation: reveal-fallback 0s linear 3s forwards;
+}
+@keyframes reveal-fallback {
+  to {
+    visibility: visible;
+  }
+}
+/* The mask is the token's own background (not a pseudo-element), so it can
+   never add a word break to the text that assistive tech reads. Revealing a
+   token collapses its mask while the word fades in. */
+.tok {
+  background: linear-gradient(var(--mask), var(--mask)) center 60% / calc(100% - 3px) 0 no-repeat;
+  transition: color 0.22s ease, background-size 0.22s ease;
+}
+.tok.m {
+  color: transparent;
+  background-size: calc(100% - 3px) 0.64em;
+}
+a:has(.tok.m) {
+  text-decoration-color: transparent;
+}
+.gen-box {
+  position: relative;
+}
+.gen-noise {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.45s ease;
+}
+.gen-noise.is-done {
+  opacity: 0;
+}
+[data-gen] .section-head .line {
+  transform-origin: left center;
+}
+
 /* Text-style links row: "Paper · Code · Project" */
 .linkrow {
   display: flex;

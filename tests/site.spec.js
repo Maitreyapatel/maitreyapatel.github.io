@@ -15,11 +15,21 @@ function trackErrors(page) {
   return errors;
 }
 
-// Let the hero's one-off denoising finish, so checks see the page at rest.
+// Let the hero finish and scroll every generated block into view, so checks
+// see the page at rest. (Blocks inside a closed <details> stay masked until opened.)
 async function settle(page) {
   if (await page.locator("[data-denoise]").count())
     await expect(page.locator("[data-denoise]")).toHaveClass(/is-done|is-static/, { timeout: 5000 });
-  await expect(page.locator(".tok.m")).toHaveCount(0);
+  if (await page.locator("[data-gen]").count()) {
+    const height = await page.evaluate(() => document.body.scrollHeight);
+    for (let y = 0; y < height; y += 400) {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+      await page.waitForTimeout(60);
+    }
+  }
+  await expect(page.locator(".tok.m:visible")).toHaveCount(0, { timeout: 5000 });
+  await expect(page.locator(".gen-noise")).toHaveCount(0, { timeout: 5000 });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 }
 
 async function loadLazyImages(page) {
@@ -85,16 +95,32 @@ test.describe("denoising portrait", () => {
     await page.goto("/");
     const pitch = page.locator("[data-textdiffuse]");
     const plain = await pitch.evaluate((el) => el.textContent.replace(/\s+/g, " ").trim());
+    const masked = page.locator("[data-textdiffuse] .tok.m");
     await expect(page.locator("[data-denoise]")).toHaveClass(/is-done/, { timeout: 5000 });
-    await expect(page.locator(".tok.m")).toHaveCount(0);
+    await expect(masked).toHaveCount(0);
     await page.getByRole("button", { name: "Replay the denoising animation" }).click();
     // Early in the replay most tokens are masked; by the end none are.
-    await expect.poll(() => page.locator(".tok.m").count()).toBeGreaterThan(20);
+    await expect.poll(() => masked.count()).toBeGreaterThan(20);
     await expect(page.locator("[data-denoise]")).toHaveClass(/is-done/, { timeout: 5000 });
-    await expect(page.locator(".tok.m")).toHaveCount(0);
+    await expect(masked).toHaveCount(0);
     await expect(pitch).toBeVisible();
     expect(await pitch.evaluate((el) => el.textContent.replace(/\s+/g, " ").trim())).toBe(plain);
     expect(plain).toContain("unified generative models");
+  });
+
+  test("home blocks are generated as they scroll into view", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("[data-denoise]")).toHaveClass(/is-done/, { timeout: 5000 });
+    const exp = page.locator("[data-gen]", { has: page.locator("#experience") });
+    // Below the fold: masked, and paper images are still noise.
+    expect(await exp.locator(".tok.m").count()).toBeGreaterThan(20);
+    expect(await page.locator(".gen-noise").count()).toBeGreaterThan(0);
+    const before = await exp.evaluate((el) => el.textContent.replace(/\s+/g, " ").trim());
+    await page.locator("#experience").scrollIntoViewIfNeeded();
+    await expect(page.locator("#experience .tok.m")).toHaveCount(0, { timeout: 3000 });
+    // Generating never changes the words themselves.
+    expect(await exp.evaluate((el) => el.textContent.replace(/\s+/g, " ").trim())).toBe(before);
+    await settle(page);
   });
 
   test("does not animate with reduced motion", async ({ browser }) => {
@@ -109,6 +135,8 @@ test.describe("denoising portrait", () => {
     await expect(page.locator("[data-textdiffuse]")).toBeVisible();
     await expect(page.locator("[data-textdiffuse]")).not.toHaveClass(/td-live/);
     await expect(page.locator(".tok.m")).toHaveCount(0);
+    await expect(page.locator(".gen-noise")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Experience" })).toBeVisible();
     await context.close();
   });
 });
@@ -133,18 +161,19 @@ test.describe("publications", () => {
 
   test("home theme cards deep-link to a filtered list", async ({ page }) => {
     await page.goto("/");
-    const card = page.locator("article", { has: page.getByRole("heading", { name: "Steering generation" }) });
-    await card.getByRole("link", { name: /^All \d+ papers/ }).click();
-    await expect(page).toHaveURL(/\/publications\/\?theme=control$/);
-    await expect(page.getByRole("button", { name: /^Control/ })).toHaveAttribute("aria-pressed", "true");
+    await settle(page);
+    const card = page.locator("article", { has: page.getByRole("heading", { name: "Steering at test time" }) });
+    await card.getByRole("link", { name: /^All \d+ inference papers/ }).click();
+    await expect(page).toHaveURL(/\/publications\/\?theme=inference$/);
+    await expect(page.getByRole("button", { name: /^Inference/ })).toHaveAttribute("aria-pressed", "true");
     const visible = page.locator(".pub:visible");
-    const n = Number(await page.getByRole("button", { name: /^Control/ }).locator(".n").textContent());
+    const n = Number(await page.getByRole("button", { name: /^Inference/ }).locator(".n").textContent());
     await expect(visible).toHaveCount(n);
-    for (const topics of await visible.evaluateAll((els) => els.map((e) => e.dataset.topics))) expect(topics.split(" ")).toContain("control");
-    // Every paper link on the home cards points at an entry that exists.
+    for (const topics of await visible.evaluateAll((els) => els.map((e) => e.dataset.topics))) expect(topics.split(" ")).toContain("inference");
+    // Every paper cited on the home cards points at an entry that exists.
     await page.goto("/");
-    const hrefs = await page.locator(".themes a[href^='/publications/#']").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    expect(hrefs.length).toBeGreaterThan(8);
+    const hrefs = await page.locator(".stages a[href^='/publications/#']").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    expect(hrefs.length).toBeGreaterThan(10);
     for (const href of hrefs) expect(bibKeys).toContain(href.split("#")[1]);
   });
 

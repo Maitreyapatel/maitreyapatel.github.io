@@ -32,6 +32,44 @@ export function tokenize(html: string): string {
     .join("");
 }
 
+const SKIP = new Set(["script", "style", "svg", "button", "textarea", "pre", "code", "template", "select"]);
+
+/**
+ * tokenize() for arbitrary rendered HTML (a whole home-page section). Each
+ * text run is wrapped in one <span class="tr">, so a run that sits directly in
+ * a flex or grid container stays a single item, and its words become .tok spans.
+ * Text inside SKIP elements, comments and tag attributes is left alone.
+ */
+export function tokenizeHtml(html: string): string {
+  let skipTag = "";
+  let depth = 0;
+  return html
+    .split(/(<!--[\s\S]*?-->|<[^>]+>)/)
+    .map((part) => {
+      if (part.startsWith("<")) {
+        const m = /^<(\/?)([a-zA-Z][\w-]*)/.exec(part);
+        if (m) {
+          const name = m[2].toLowerCase();
+          const selfClosing = part.endsWith("/>");
+          if (skipTag) {
+            if (name === skipTag && !selfClosing) depth += m[1] ? -1 : 1;
+            if (depth === 0) skipTag = "";
+          } else if (!m[1] && !selfClosing && SKIP.has(name)) {
+            skipTag = name;
+            depth = 1;
+          }
+        }
+        return part;
+      }
+      if (skipTag || !part.trim()) return part;
+      const lead = /^\s*/.exec(part)![0];
+      const trail = /\s*$/.exec(part)![0];
+      const core = part.slice(lead.length, part.length - trail.length);
+      return `${lead}<span class="tr">${tokenize(core)}</span>${trail}`;
+    })
+    .join("");
+}
+
 function subwords(word: string): string[] {
   if (!/^[A-Za-z]{8,}$/.test(word)) return [word];
   let h = 0;

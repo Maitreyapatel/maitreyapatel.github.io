@@ -1,0 +1,14 @@
+---
+/*
+ * Wrap a home-page section so it is "generated" as it scrolls into view: its
+ * text is tokenized here at build time (the words are always in the HTML), and
+ * src/scripts/generate.ts reveals each block by masked diffusion, denoises its
+ * images, and settles its section rule. Without JS or with reduced motion,
+ * the section is plain.
+ */
+import { tokenizeHtml } from "../lib/text";
+
+const html = await Astro.slots.render("default");
+---
+
+<div data-gen set:html={tokenizeHtml(html)} />

@@ -14,6 +14,7 @@ All content lives in `src/data/`. You should rarely need to touch a component.
 | Experience, education, honors, talks, service | `src/data/cv.yaml` |
 | Publications | `src/data/papers.bib` |
 | Research pipeline (stages, highlighted papers + one-line results, lead figure, publication filters) | `src/data/themes.yaml` |
+| The "Representative" filter on /publications/ (paper keys) | `src/data/representative.yaml` |
 
 ### Add a paper
 

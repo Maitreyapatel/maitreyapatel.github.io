@@ -19,6 +19,8 @@ interface Media {
 interface Project {
   title: string;
   kind?: string;
+  hook?: string;
+  stats?: { value: string; label: string }[];
   text: string;
   tracks?: { label: string; text: string }[];
   href?: string;
@@ -83,6 +85,17 @@ const summarize = (projects: Project[]) => {
                       {p.href ? <a href={p.href}>{p.title}</a> : p.title}
                       {p.draft && <span class="badge draft-badge">draft</span>}
                     </h3>
+                    {p.hook && <p class="hook">{p.hook}</p>}
+                    {p.stats && (
+                      <dl class="stats">
+                        {p.stats.map((st) => (
+                          <div>
+                            <dt>{st.value}</dt>
+                            <dd class="mono">{st.label}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
                     <p class="lede" set:html={inline(p.text)} />
                     {p.tracks && (
                       <div class="tracks">
@@ -216,6 +229,36 @@ const summarize = (projects: Project[]) => {
   }
   .lede :global(strong) {
     color: var(--ink);
+  }
+  /* The pitch, then the headline numbers: what a reader should remember. */
+  .hook {
+    margin-top: 0.35rem;
+    font-family: var(--serif);
+    font-size: clamp(1.125rem, 2vw, 1.3125rem);
+    line-height: 1.35;
+    color: var(--ink-2);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 0.75rem 1.5rem;
+    margin: 1.1rem 0 0.2rem;
+  }
+  .stats > div {
+    padding-top: 0.55rem;
+    border-top: 2px solid var(--accent);
+  }
+  .stats dt {
+    font-family: var(--serif);
+    font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  .stats dd {
+    margin: 0.3rem 0 0;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--muted);
   }
   .lede {
     margin-top: 0.6rem;

@@ -7,6 +7,8 @@
 # Project: title, text         text supports **bold** and [links](url)
 #          kind                optional tag above the title, e.g. "Foundation model"
 #                              or "Research"; the panel header counts projects by kind
+#          hook                optional one-line pitch under the title
+#          stats               optional headline numbers: [{ value, label }, …]
 #          tracks              optional parallel strands of the work (label + text)
 #          href                optional link for the title
 #          media               optional image or short clip on the right:
@@ -25,13 +27,17 @@ panels:
     projects:
       - title: Unified omni diffusion models
         kind: Foundation model
+        hook: One diffusion model for image, video and audio.
+        stats:
+          - { value: 1 model, label: "for three modalities" }
+          - { value: 1000s of GPUs, label: pretraining scale }
         text: >-
-          A single diffusion model for visual generation across image, video and
-          audio, built for content creation. I work on both halves of making it
-          real:
+          Instead of a separate model for each medium, a single diffusion
+          backbone generates every visual modality, built for content creation.
+          I work across the stack, from scaling laws to RL:
         tracks:
           - label: Pretraining
-            text: Scaling laws, architecture design, and pretraining at scale on thousands of GPUs.
+            text: Scaling laws and architecture design, then pretraining at scale.
           - label: Post-training
             text: >-
               Joint RL post-training of the VLM and DiT, and block-causal
@@ -40,12 +46,16 @@ panels:
 
       - title: Diffusion language modeling
         kind: Research
+        hook: Language models that write in parallel.
+        stats:
+          - { value: 4 steps, label: per generation }
+          - { value: Faster, label: "than Google DeepMind’s official distilled DiffusionGemma" }
         text: >-
-          Language models that generate whole blocks of text in parallel, in a
-          handful of denoising steps, instead of one token at a time. The first
-          project at scale is **Fast-DiffusionGemma**: an improved DiffusionGemma
-          that generates in just 4 steps, faster even than Google DeepMind’s
-          official distilled DiffusionGemma.
+          Autoregressive LLMs write one token at a time. Diffusion language
+          models refine a whole block of text in parallel, trading many
+          sequential steps for a few parallel ones. Our first project at scale,
+          **Fast-DiffusionGemma**, improves DiffusionGemma to generate in just 4
+          steps. Paper coming soon.
         href: "" # TODO: the Fast-DiffusionGemma project page once it is live
         media: {} # TODO: a short clip of the 4-step demo from the project page
         draft: true # remove at release

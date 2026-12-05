@@ -42,12 +42,12 @@ type Row = { when: string; text?: string; href?: string };
       <SectionHead title="Education" id="cv-edu" />
       <ul class="ledger">
         {
-          cv.education.map((e: { when: string; degree: string; school: string; detail?: string }) => (
+          cv.education.map((e: { degree: string; field: string; school: string; detail?: string }) => (
             <li>
-              <span class="ledger-when">{e.when}</span>
+              <span class="ledger-when">{e.degree}</span>
               <div>
                 <p>
-                  <strong>{e.degree}</strong>, {e.school}
+                  <strong>{e.field}</strong>, {e.school}
                 </p>
                 {e.detail && <p class="sub">{e.detail}</p>}
               </div>

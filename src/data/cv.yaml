@@ -41,16 +41,17 @@ experience:
     text: Transformers for rare-disease detection from tabular data.
 
 education:
-  - when: 2023 – 2026     # TODO: confirm graduation year
-    degree: Ph.D., Computer Science
+  # No years on purpose. `degree` sits in the left column.
+  - degree: Ph.D.
+    field: Computer Science
     school: Arizona State University
     detail: "Advisors: Yezhou Yang and Chitta Baral"
-  - when: 2021 – 2022
-    degree: M.S., Computer Science (thesis)
+  - degree: M.S.
+    field: Computer Science (thesis)
     school: Arizona State University
     detail: "Thesis: Counterfactual reasoning for learning implicit physical properties"
-  - when: 2016 – 2020
-    degree: B.Tech., Information and Communication Technology
+  - degree: B.Tech.
+    field: Information and Communication Technology
     school: DA-IICT
     detail: "Advisor: Hemant Patil"
 

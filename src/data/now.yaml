@@ -27,17 +27,15 @@ panels:
     projects:
       - title: Unified omni diffusion models
         kind: Foundation model
-        hook: One diffusion model for image, video and audio.
-        stats:
-          - { value: 1 model, label: "for three modalities" }
-          - { value: 1000s of GPUs, label: pretraining scale }
         text: >-
-          Instead of a separate model for each medium, a single diffusion
-          backbone generates every visual modality, built for content creation.
-          I work across the stack, from scaling laws to RL:
+          I am part of the team building one diffusion model that generates
+          image, video and audio. Making a single model good at all three at
+          once means designing the architecture, data and training recipe
+          together, with pretraining runs that span thousands of GPUs. My work
+          covers both ends:
         tracks:
           - label: Pretraining
-            text: Scaling laws and architecture design, then pretraining at scale.
+            text: Scaling laws and architecture design, then large-scale pretraining.
           - label: Post-training
             text: >-
               Joint RL post-training of the VLM and DiT, and block-causal
@@ -46,16 +44,14 @@ panels:
 
       - title: Diffusion language modeling
         kind: Research
-        hook: Language models that write in parallel.
-        stats:
-          - { value: 4 steps, label: per generation }
-          - { value: Faster, label: "than Google DeepMind’s official distilled DiffusionGemma" }
         text: >-
-          Autoregressive LLMs write one token at a time. Diffusion language
-          models refine a whole block of text in parallel, trading many
-          sequential steps for a few parallel ones. Our first project at scale,
-          **Fast-DiffusionGemma**, improves DiffusionGemma to generate in just 4
-          steps. Paper coming soon.
+          Autoregressive language models generate one token at a time, which
+          keeps inference slow and sequential. Diffusion language models
+          generate a whole block in parallel, but usually need many denoising
+          steps to produce good text. With **Fast-DiffusionGemma**, our first
+          project at scale, we bring DiffusionGemma down to 4 steps, faster
+          than Google DeepMind’s official distilled version. The paper is
+          coming soon.
         href: "" # TODO: the Fast-DiffusionGemma project page once it is live
         media: {} # TODO: a short clip of the 4-step demo from the project page
         draft: true # remove at release

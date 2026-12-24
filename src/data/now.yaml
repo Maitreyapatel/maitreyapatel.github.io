@@ -73,7 +73,6 @@ panels:
             problem, while an autoregressive model below has written only the
             first few words. DiffusionGemma takes up to 48 steps;
             Fast-DiffusionGemma takes 4.
-        draft: true # remove at release
 
       - title: LayerGen
         kind: Foundation model

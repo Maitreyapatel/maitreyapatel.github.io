@@ -212,7 +212,7 @@ test("old al-folio URLs redirect", async ({ page }) => {
 });
 
 test("CV PDF link resolves", async ({ request }) => {
-  const res = await request.get("/assets/pdf/Maitreya_June25.pdf");
+  const res = await request.get("/assets/pdf/Maitreya_Aug26.pdf");
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toContain("pdf");
 });

@@ -103,19 +103,19 @@ panels:
     projects:
       - title: MyPi
         text: >-
-          Sessions end. Lessons shouldn’t. MyPi gives coding agents a memory: it
-          remembers how you work, brings back the right notes in your next
-          session, and runs experiments while you sleep. It works with Pi, Claude
-          Code and Codex, alone or as a team.
+          One harness for the whole team. MyPi gives coding agents memory and
+          autoresearch, for you and for everyone you work with, so Claude Code,
+          Codex and Pi start with what you and your team already know.
         tracks:
           - label: Memory
             text: >-
-              When a session ends, MyPi keeps its preferences, decisions and
-              lessons, then recalls only the relevant ones, with citations, next
-              time.
+              Personal memory remembers how you work, and no teammate sees it.
+              Team memory keeps decisions, rules and past attempts ready for
+              everyone, and each answer says which note it comes from.
           - label: Autoresearch
             text: >-
-              A research run is a small team of agents, each trying one idea in a
-              private copy of your repo overnight, with findings ready by morning.
-        href: "" # TODO: public link, if any
-        media: { image: mypi.png, alt: "MyPi: Sessions end. Lessons shouldn’t. A chalkboard of session notes, three kept as lessons." }
+              Set a goal. Ideas are tried one at a time in private copies of your
+              project; MyPi measures each one and keeps only what helps, along
+              with what failed.
+        href: https://mypi.orqira.dev
+        media: { image: mypi.png, alt: "MyPi: One harness for the whole team. Memory and autoresearch for you, and for everyone you work with. A diagram shows one harness around the agents a team uses, with memory, autoresearch and a bot for each person, for Claude Code, Codex and Pi." }

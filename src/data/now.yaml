@@ -44,7 +44,6 @@ panels:
               post-training of the omni model.
         media:
           image: omni.png
-          wide: true
           alt: >-
             Diagram: one diffusion model for image, video and audio. A prompt
             rewriter expands a short idea into look, motion and sound; a shared
@@ -67,7 +66,6 @@ panels:
         # TODO: maybe swap for a short clip of the 4-step demo from the project page
         media:
           image: fast-diffusiongemma.webp
-          wide: true
           alt: >-
             Diagram: Fast-DiffusionGemma, from noise to text in four denoising
             steps. A cloud of random tokens passes through four steps in
@@ -89,13 +87,11 @@ panels:
         media:
           video: /media/layergen.mp4
           poster: /media/layergen.jpg
-          wide: true
           alt: >-
             LayerGen demo: a sailboat is lifted from a flat picture onto its own
             layer and the background behind it is filled in. The boat is moved,
             its light and reflection are matched to the new spot, its hull is
             recolored teal, and a new background is generated behind it.
-        draft: true
 
   - org: Personal project
     since: "2026"

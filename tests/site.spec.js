@@ -201,7 +201,7 @@ test("production home has no drafts, TODOs or empty media slots", async ({ page 
   await page.goto("/");
   await expect(page.locator(".slot")).toHaveCount(0);
   await expect(page.locator(".draft-badge")).toHaveCount(0);
-  expect(await page.content()).not.toMatch(/TODO|LayerGen/);
+  expect(await page.content()).not.toMatch(/TODO/);
   await expect(page.locator("article.project")).not.toHaveCount(0);
 });
 
